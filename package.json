@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "dev": "npm run build && wrangler dev --var SESSION_SECRET:local-dev-only-secret --var DEBUG_ERRORS:true",
+    "dev": "npm run build && wrangler dev --var SESSION_SECRET:local-dev-only-secret --var DEBUG_ERRORS:true --var DEMO_LOGIN:true",
     "deploy": "npm run build && wrangler deploy",
     "setup": "node scripts/setup.cjs",
     "start": "npm run build && node server.cjs",

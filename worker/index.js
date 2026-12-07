@@ -5,9 +5,8 @@
 // /auth/* and /api/*.
 //
 // Bindings: ASSETS, DB (D1)
-// Vars:     PUBLIC_ORIGIN, SESSION_SECRET, DEMO_LOGIN
+// Vars:     PUBLIC_ORIGIN, SESSION_SECRET, DEMO_LOGIN (local dev only)
 // Secrets:  GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET
-//           APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY
 //           RESEND_API_KEY, FROM_EMAIL
 const DAY = 86400;
 const SESSION_COOKIE = 'dy_session';
@@ -205,30 +204,22 @@ async function saveCard(env, userId, state) {
   throw new Error('Could not allocate a link, try again.');
 }
 
-// ── Apple client secret (ES256 JWT) ──────────────────────────────────────────
-async function appleClientSecret(env) {
-  const pem = (env.APPLE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
-  const body = pem.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
-  const der = Uint8Array.from(atob(body), c => c.charCodeAt(0));
-  const key = await crypto.subtle.importKey('pkcs8', der, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  const now = Math.floor(Date.now() / 1000);
-  const header = b64url(encoder.encode(JSON.stringify({ alg: 'ES256', kid: env.APPLE_KEY_ID })));
-  const claims = b64url(encoder.encode(JSON.stringify({
-    iss: env.APPLE_TEAM_ID, iat: now, exp: now + 3600,
-    aud: 'https://appleid.apple.com', sub: env.APPLE_CLIENT_ID,
-  })));
-  const signature = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, encoder.encode(`${header}.${claims}`));
-  return `${header}.${claims}.${b64url(signature)}`;
-}
-
 // ── routes ───────────────────────────────────────────────────────────────────
 async function handleMe(request, env) {
   const session = await readSession(env, request);
+  // `providers` lets the sign-in dialog show only the doors that actually open:
+  // Google is on once the client id exists, email once Resend is configured.
+  const providers = {
+    google: Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET),
+    email: Boolean(env.RESEND_API_KEY && env.FROM_EMAIL),
+  };
+  // Demo sign-in exists for `npm run dev` and the regression suites. A real
+  // deployment never sets DEMO_LOGIN, so /auth/demo answers 403 there.
   const demo = env.DEMO_LOGIN === 'true';
-  if (!session) return json({ user: null, demo });
+  if (!session) return json({ user: null, demo, providers });
   const user = await env.DB.prepare('SELECT id, email, name FROM users WHERE id = ?').bind(session.u).first();
-  if (!user) return json({ user: null, demo }, 200, { 'set-cookie': clearCookie(SESSION_COOKIE) });
-  return json({ user: { id: user.id, email: user.email, name: user.name }, demo });
+  if (!user) return json({ user: null, demo, providers }, 200, { 'set-cookie': clearCookie(SESSION_COOKIE) });
+  return json({ user: { id: user.id, email: user.email, name: user.name }, demo, providers });
 }
 
 async function handleCreateCard(request, env) {
@@ -320,17 +311,6 @@ async function startOAuth(request, env, provider) {
     url.searchParams.set('prompt', 'select_account');
     return new Response(null, { status: 302, headers: { location: url.toString(), 'set-cookie': secureCookie } });
   }
-  if (provider === 'apple') {
-    if (!env.APPLE_CLIENT_ID) return fail('Apple sign-in is not configured.', 501);
-    const url = new URL('https://appleid.apple.com/auth/authorize');
-    url.searchParams.set('client_id', env.APPLE_CLIENT_ID);
-    url.searchParams.set('redirect_uri', `${origin}/auth/apple/callback`);
-    url.searchParams.set('response_type', 'code');
-    url.searchParams.set('scope', 'name email');
-    url.searchParams.set('response_mode', 'form_post');
-    url.searchParams.set('state', state);
-    return new Response(null, { status: 302, headers: { location: url.toString(), 'set-cookie': secureCookie } });
-  }
   return fail('Unknown provider.', 404);
 }
 
@@ -373,44 +353,13 @@ async function googleCallback(request, env) {
   return finishSignIn(env, { provider: 'google', sub: profile.sub, email: profile.email, name: profile.name || profile.given_name });
 }
 
-async function appleCallback(request, env) {
-  const form = await request.formData();
-  const code = form.get('code');
-  const state = form.get('state');
-  if (!code) return fail('Apple did not return a code.', 400);
-  if (state !== readCookie(request, STATE_COOKIE)) return fail('That sign-in link expired. Please try again.', 400);
-
-  const tokenResponse = await fetch('https://appleid.apple.com/auth/token', {
-    method: 'POST',
-    headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({
-      code,
-      client_id: env.APPLE_CLIENT_ID,
-      client_secret: await appleClientSecret(env),
-      grant_type: 'authorization_code',
-      redirect_uri: `${originOf(request, env)}/auth/apple/callback`,
-    }),
-  });
-  if (!tokenResponse.ok) return fail('Apple rejected the sign-in.', 401);
-  const tokens = await tokenResponse.json();
-  const claims = JSON.parse(new TextDecoder().decode(b64urlDecode(tokens.id_token.split('.')[1])));
-  if (!claims?.sub) return fail('Apple did not return an account id.', 401);
-
-  let name = null;
-  try {
-    const user = JSON.parse(form.get('user') || 'null');
-    if (user?.name) name = [user.name.firstName, user.name.lastName].filter(Boolean).join(' ');
-  } catch { /* Apple only sends the name on the first consent */ }
-  return finishSignIn(env, { provider: 'apple', sub: claims.sub, email: claims.email, name });
-}
-
 async function sendMagicLink(request, env) {
   let body;
   try { body = await request.json(); } catch { return fail('That request was not valid JSON.'); }
   const email = String(body?.email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return fail('That email address does not look right.');
   if (!env.RESEND_API_KEY || !env.FROM_EMAIL) {
-    return fail('Email sign-in is not configured on this deployment. Use Google or Apple instead.', 501);
+    return fail('Email sign-in is not connected yet. Use Google for now.', 501);
   }
 
   const token = randomId(24);
@@ -430,7 +379,7 @@ async function sendMagicLink(request, env) {
       html: `<p>Tap to sign in to Dear You:</p><p><a href="${link}">${link}</a></p><p>This link works once and expires in 20 minutes. If you did not ask for it, ignore this email.</p>`,
     }),
   });
-  if (!sent.ok) return fail('The email could not be sent. Try Google or Apple instead.', 502);
+  if (!sent.ok) return fail('The email could not be sent. Try Google instead.', 502);
   return json({ ok: true });
 }
 
@@ -479,8 +428,6 @@ export default {
 
       if (path === '/auth/google') return await startOAuth(request, env, 'google');
       if (path === '/auth/google/callback') return await googleCallback(request, env);
-      if (path === '/auth/apple') return await startOAuth(request, env, 'apple');
-      if (path === '/auth/apple/callback' && method === 'POST') return await appleCallback(request, env);
       if (path === '/auth/email' && method === 'POST') return await sendMagicLink(request, env);
       if (path === '/auth/verify') return await verifyMagicLink(request, env);
       if (path === '/auth/demo') return await demoSignIn(request, env);

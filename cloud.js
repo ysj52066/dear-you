@@ -24,6 +24,9 @@ var WinterCloud = (() => {
     constructor() {
       this.user = null;
       this.demo = false;
+      // Which sign-in doors the deployment actually has wired up. Until /api/me
+      // answers, assume Google only — it is the one with no moving parts.
+      this.providers = { google: true, email: false };
       this.available = /^https?:$/.test(location.protocol);
     }
 
@@ -33,6 +36,7 @@ var WinterCloud = (() => {
         const data = await call('/api/me');
         this.user = (data && data.user) || null;
         this.demo = Boolean(data && data.demo);
+        if (data && data.providers) this.providers = data.providers;
       } catch {
         this.user = null;
         this.demo = false;

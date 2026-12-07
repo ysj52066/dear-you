@@ -105,7 +105,7 @@
   // Sending a card. The card becomes a link on the server; the editor itself
   // keeps working with no network, so every call here is allowed to fail softly.
   function renderAccount(){const button=$('account-btn'),out=$('account-out');if(!button)return;const signedIn=Boolean(cloud.user);button.textContent=signedIn?String(cloud.user.name||cloud.user.email||'Signed in').split(/[\s@]/)[0]:'Sign in';button.title=signedIn?(cloud.user.email||'Signed in'):'Sign in to send a card';if(out)out.hidden=!signedIn||gift;}
-  function openSignIn(){if(!cloud.available){notice('Signing in needs the deployed site, not a local file.');return;}const status=$('signin-status');if(status){status.textContent='';status.className='inline-error';}const demo=$('signin-demo');if(demo)demo.hidden=!cloud.demo;$('signin-dialog').showModal();}
+  function openSignIn(){if(!cloud.available){notice('Signing in needs the deployed site, not a local file.');return;}const status=$('signin-status');if(status){status.textContent='';status.className='inline-error';}const demo=$('signin-demo');if(demo)demo.hidden=!cloud.demo;const form=$('signin-email-form'),off=$('signin-email-off');const email=Boolean(cloud.providers&&cloud.providers.email);if(form)form.hidden=!email;if(off)off.hidden=email;$('signin-dialog').showModal();}
   function cardInvite(url){return `I made you a Christmas card. Tap the wax seal: ${url}`;}
   function showLink(url){$('send-link').value=url;$('send-open').href=url;const text=cardInvite(url),subject=(state.title||'A Christmas card')+' for you';
     const wa=$('share-wa'),sms=$('share-sms'),mail=$('share-mail');

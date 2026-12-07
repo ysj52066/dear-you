@@ -85,6 +85,11 @@ async function main() {
   const me = await (await fetch(`${BASE}/api/me`, { headers: { cookie } })).json();
   check('session reads back', me.user && me.user.id, me.user?.name);
 
+  // Product decision: Google and email only. Apple must be gone, and the dialog
+  // learns from `providers` which doors exist so it never shows a dead one.
+  check('Apple sign-in is gone', (await fetch(`${BASE}/auth/apple`, { redirect: 'manual' })).status === 404);
+  check('sign-in reports its providers', me.providers && typeof me.providers.google === 'boolean' && typeof me.providers.email === 'boolean', JSON.stringify(me.providers));
+
   const created = await fetch(`${BASE}/api/cards`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', cookie },
