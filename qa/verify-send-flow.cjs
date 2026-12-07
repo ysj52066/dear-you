@@ -41,13 +41,15 @@ async function main() {
     await page.wait('(document.querySelector("#account-btn")?.textContent || "Sign in") !== "Sign in"', 20000);
     check('the header greets the signed-in account', true, await page.eval(`document.querySelector('#account-btn').textContent`));
 
-    // 3. Now the send actually creates a link.
-    await page.click('#save-menu-btn');
-    await sleep(300);
-    await page.click('#send-btn');
-    await page.wait('document.querySelector("#send-dialog").open === true', 15000);
+    // 3. Signing in finishes the send on its own: the click from step 1 is
+    // remembered, so nobody has to press "Send & save" a second time.
+    let openedByItself = true;
+    await page.wait('document.querySelector("#send-dialog").open === true', 25000).catch(() => { openedByItself = false; });
+    check('the share dialog opens by itself after signing in', openedByItself,
+      openedByItself ? 'no second click' : 'still waiting for #send-dialog');
     const link = await page.eval(`document.querySelector('#send-link').value`);
     check('the card becomes a link', /\/g\/[A-Za-z0-9]+$/.test(link || ''), link);
+    check('the queued send is cleared once it is used', await page.eval(`localStorage.getItem('ccm-pending-send') === null`));
     await page.shot(path.join(SHOTS, 'send-dialog.png'));
 
     // 4. The recipient opens it with no account at all.

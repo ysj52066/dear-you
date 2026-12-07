@@ -32,7 +32,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     check('app boots', await page.eval('Boolean(window.WinterLetter)'));
     check('html lang is en', await page.eval('document.documentElement.lang') === 'en');
-    check('title is English', /Dear You/.test(await page.eval('document.title')));
+    check('title is English', /Christmas Card Maker/.test(await page.eval('document.title')));
 
     const cjk = await page.eval(`(()=>{const t=document.body.innerText;return (t.match(/[\\u4e00-\\u9fa5]/g)||[]).join('')})()`);
     check('no Chinese in rendered text', cjk === '', cjk ? 'found: ' + cjk.slice(0, 40) : 'clean');

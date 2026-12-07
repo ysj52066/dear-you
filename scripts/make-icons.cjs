@@ -70,8 +70,8 @@ async function main() {
   fs.copyFileSync(path.join(outDir, 'icons/icon-120.png'), path.join(outDir, 'icons/logo-120.png'));
 
   const manifest = {
-    name: 'Dear You — free Christmas cards',
-    short_name: 'Dear You',
+    name: 'Christmas Card Maker — free Christmas cards',
+    short_name: 'Xmas Card Maker',
     description: 'Write a Christmas letter, pick a paper-cut card, light a tree and send it as one free link.',
     start_url: '/make',
     scope: '/',

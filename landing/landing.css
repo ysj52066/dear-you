@@ -33,6 +33,7 @@ small{font-size:13px}
 .top-in{max-width:1060px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:22px}
 .brand{font-family:Pinyon,Georgia,serif;font-size:25px;color:var(--ink);line-height:1}
 .brand small{font-family:"Segoe UI",system-ui,sans-serif;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin-top:4px}
+@media(max-width:560px){.brand{font-size:19px}.brand small{font-size:10px;letter-spacing:.1em}}
 .nav{margin-left:auto;display:flex;align-items:center;gap:20px;font-size:14.5px}
 .nav a{color:var(--muted)}
 .nav a:hover{color:var(--ink);text-decoration:none}
@@ -131,6 +132,8 @@ footer a{color:#efe7f0}
 .foot-grid h4{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8d8496;margin:0 0 10px}
 .foot-grid ul{list-style:none;margin:0;padding:0;font-size:14.5px;line-height:2}
 .foot-note{margin-top:34px;padding-top:20px;border-top:1px solid #262430;font-size:12.5px;color:#8d8496;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot-thanks{margin:16px 0 0;font-size:12.5px;color:#8d8496;max-width:60em}
+.foot-thanks a{color:#cfc7d1;text-decoration:underline;text-decoration-color:#4a4653;text-underline-offset:2px}
 @media(max-width:820px){.foot-grid{grid-template-columns:1fr;gap:22px}}
 
 .quote{font-family:Caveat,cursive;font-size:clamp(26px,3.4vw,34px);line-height:1.35;color:var(--berry)}

@@ -170,14 +170,14 @@ const makeHTML = editorHTML.replace('<!--OG_META-->', [
   '<meta name="robots" content="noindex,follow">',
   `<link rel="canonical" href="${origin}/make">`,
   '<meta property="og:type" content="website">',
-  '<meta property="og:site_name" content="Dear You">',
-  '<meta property="og:title" content="Make a free Christmas card — Dear You">',
+  '<meta property="og:site_name" content="Christmas Card Maker">',
+  '<meta property="og:title" content="Make a free Christmas card — Christmas Card Maker">',
   '<meta property="og:description" content="Write the letter, pick a paper-cut cover, light the tree. Free, and the person who opens it needs no account.">',
   `<meta property="og:image" content="${origin}/og/default.jpg">`,
   `<meta property="og:url" content="${origin}/make">`,
   '<meta name="twitter:card" content="summary_large_image">',
 ].join(''));
-write('make.html', authored(makeHTML.replace(/<title>[^<]*<\/title>/, '<title>Make a free Christmas card — Dear You</title>')));
+write('make.html', authored(makeHTML.replace(/<title>[^<]*<\/title>/, '<title>Make a free Christmas card — Christmas Card Maker</title>')));
 
 // The gift page is the same app in gift mode with no state; the Worker fills
 // in the card and the per-card preview tags on the way out.
@@ -238,7 +238,7 @@ write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>',
   '</urlset>', ''].join('\n'));
 
 const nav = '<p><a href="/">Home</a> · <a href="/make">Make a card</a> · <a href="/interactive-christmas-card/">Interactive card</a> · <a href="/christmas-card-messages/">Messages</a> · <a href="/christmas-surprise-link/">Surprise link</a></p>';
-write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Dear You</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
+write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Christmas Card Maker</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
 
 // Sent cards are private links: let search engines index the pages we wrote,
 // never the ones a user sent.

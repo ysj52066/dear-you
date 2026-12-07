@@ -100,13 +100,21 @@
   $('photos-btn').onclick=()=>showPhoto(0);
   function download(blob,name){return fileSave.download(blob,name);}
   function filename(prefix,ext){return prefix+(state.recipient?'-'+state.recipient.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'').slice(0,24):'')+'.'+ext;}
-  function exportHTML(mode){const doc=new DOMParser().parseFromString(sourceHTML,'text/html');doc.querySelectorAll('script:not([data-winter-source]),base').forEach(node=>node.remove());doc.getElementById('card-data').textContent=C.safeJSON({version:2,mode,draftId:'letter-'+Date.now().toString(36),musicPreference:state.music,state:C.normalize(state)});doc.title=state.title||'Dear You';if(mode==='gift'){doc.body.dataset.scene='card';doc.body.classList.add('gift-mode','gift-running');doc.getElementById('tree-scene').hidden=true;doc.getElementById('card-scene').hidden=false;doc.getElementById('envelope-scene').hidden=false;const layout=artData.layouts[state.cover],files={};if(layout)for(const[key,value]of Object.entries(artData.files))if(key.startsWith('/assets/cards/'+state.cover+'/'))files[key]=value;doc.getElementById('art-data').textContent=C.safeJSON({layouts:layout?{[state.cover]:layout}:{},files});}return'<!doctype html>\n'+doc.documentElement.outerHTML;}
-  function saveHTML(mode){try{const result=download(new Blob([exportHTML(mode)],{type:'text/html;charset=utf-8'}),filename(mode==='gift'?'Dear You card':'Dear You card (editable)','html'));notice(result.message);}catch{notice('Could not save, please try again');}}
+  function exportHTML(mode){const doc=new DOMParser().parseFromString(sourceHTML,'text/html');doc.querySelectorAll('script:not([data-winter-source]),base').forEach(node=>node.remove());doc.getElementById('card-data').textContent=C.safeJSON({version:2,mode,draftId:'letter-'+Date.now().toString(36),musicPreference:state.music,state:C.normalize(state)});doc.title=state.title||'Christmas Card Maker';if(mode==='gift'){doc.body.dataset.scene='card';doc.body.classList.add('gift-mode','gift-running');doc.getElementById('tree-scene').hidden=true;doc.getElementById('card-scene').hidden=false;doc.getElementById('envelope-scene').hidden=false;const layout=artData.layouts[state.cover],files={};if(layout)for(const[key,value]of Object.entries(artData.files))if(key.startsWith('/assets/cards/'+state.cover+'/'))files[key]=value;doc.getElementById('art-data').textContent=C.safeJSON({layouts:layout?{[state.cover]:layout}:{},files});}return'<!doctype html>\n'+doc.documentElement.outerHTML;}
+  function saveHTML(mode){try{const result=download(new Blob([exportHTML(mode)],{type:'text/html;charset=utf-8'}),filename(mode==='gift'?'Christmas card':'Christmas card (editable)','html'));notice(result.message);}catch{notice('Could not save, please try again');}}
   // Sending a card. The card becomes a link on the server; the editor itself
   // keeps working with no network, so every call here is allowed to fail softly.
   function renderAccount(){const button=$('account-btn'),out=$('account-out');if(!button)return;const signedIn=Boolean(cloud.user);button.textContent=signedIn?String(cloud.user.name||cloud.user.email||'Signed in').split(/[\s@]/)[0]:'Sign in';button.title=signedIn?(cloud.user.email||'Signed in'):'Sign in to send a card';if(out)out.hidden=!signedIn||gift;}
   function openSignIn(){if(!cloud.available){notice('Signing in needs the deployed site, not a local file.');return;}const status=$('signin-status');if(status){status.textContent='';status.className='inline-error';}const demo=$('signin-demo');if(demo)demo.hidden=!cloud.demo;const form=$('signin-email-form'),off=$('signin-email-off');const email=Boolean(cloud.providers&&cloud.providers.email);if(form)form.hidden=!email;if(off)off.hidden=email;$('signin-dialog').showModal();}
   function cardInvite(url){return `I made you a Christmas card. Tap the wax seal: ${url}`;}
+  // Sign-in happens in the middle of sending. Remember that the click on
+  // "Send & save" already meant "send", so the share dialog opens by itself
+  // when the browser comes back signed in instead of asking for a second click.
+  // localStorage (not session) so an email link opened in a new tab still counts.
+  const pendingSendKey='ccm-pending-send';
+  function markPendingSend(){try{localStorage.setItem(pendingSendKey,String(Date.now()));}catch{}}
+  function clearPendingSend(){try{localStorage.removeItem(pendingSendKey);}catch{}}
+  function takePendingSend(){try{const at=Number(localStorage.getItem(pendingSendKey));clearPendingSend();return Boolean(at)&&Date.now()-at<15*60*1000;}catch{return false;}}
   function showLink(url){$('send-link').value=url;$('send-open').href=url;const text=cardInvite(url),subject=(state.title||'A Christmas card')+' for you';
     const wa=$('share-wa'),sms=$('share-sms'),mail=$('share-mail');
     if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(text);
@@ -116,7 +124,7 @@
   async function sendCard(){
     $('save-menu').hidePopover();
     if(!cloud.available){notice('Sending needs the deployed site, not a local file.');return;}
-    if(!cloud.user){openSignIn();return;}
+    if(!cloud.user){markPendingSend();openSignIn();return;}
     const button=$('send-btn'),label=button.innerHTML;button.disabled=true;button.textContent='Sending…';
     try{const result=await cloud.createCard(C.normalize(state));showLink(result.url);}
     catch(error){notice(error.message||'Could not send the card. Try again.');}
@@ -125,7 +133,7 @@
   $('send-btn').onclick=sendCard;
   $('account-btn').onclick=()=>{if(cloud.user)notice('Signed in as '+cloud.user.email);else openSignIn();};
   $('account-out').onclick=()=>cloud.signOut();
-  $('signin-close').onclick=()=>$('signin-dialog').close();
+  $('signin-close').onclick=()=>{clearPendingSend();$('signin-dialog').close();};
   $('signin-email-form').onsubmit=async event=>{
     event.preventDefault();const status=$('signin-status'),submit=$('signin-email-submit');status.className='inline-error';status.textContent='';submit.disabled=true;
     try{await cloud.requestEmailLink($('signin-email').value.trim());status.className='inline-error signin-ok';status.textContent='Check your inbox. The link works once and expires in 20 minutes.';}
@@ -134,10 +142,10 @@
   };
   $('send-copy').onclick=async()=>{const field=$('send-link');try{await navigator.clipboard.writeText(field.value);notice('Link copied');}catch{field.select();notice('Press Ctrl+C or Cmd+C to copy');}};
   $('copy-message').onclick=async()=>{const text=cardInvite($('send-link').value);try{await navigator.clipboard.writeText(text);notice('Message copied — paste it above the link');}catch{notice('Press Ctrl+C to copy the link instead');}};
-  $('send-share').onclick=()=>navigator.share({title:state.title||'Dear You',text:'I made you something.',url:$('send-link').value}).catch(()=>{});
+  $('send-share').onclick=()=>navigator.share({title:state.title||'Christmas Card Maker',text:'I made you something.',url:$('send-link').value}).catch(()=>{});
   $('send-close').onclick=()=>$('send-dialog').close();
   $('export-style-btn').onclick=()=>{const payload={format:'winter-letter-tree',version:1,tree:C.treeStyle(state)};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),'dear-you-tree-style.json');notice('Style download started');$('save-menu').hidePopover();};
-  $('import-style').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>100000)throw new Error('That style file is too large');const style=C.parseStyle(await f.text());if(!style)throw new Error('That is not a Dear You tree style file');const previous=C.treeStyle(state);Object.assign(state,style);fillFields();changed();setScene('tree');tree.seek(12);notice('Style imported',()=>{Object.assign(state,previous);fillFields();changed();});$('save-menu').hidePopover();}catch(err){notice(err.message);}finally{e.target.value='';}});
+  $('import-style').addEventListener('change',async e=>{const f=e.target.files?.[0];if(!f)return;try{if(f.size>100000)throw new Error('That style file is too large');const style=C.parseStyle(await f.text());if(!style)throw new Error('That is not a tree style file from this site');const previous=C.treeStyle(state);Object.assign(state,style);fillFields();changed();setScene('tree');tree.seek(12);notice('Style imported',()=>{Object.assign(state,previous);fillFields();changed();});$('save-menu').hidePopover();}catch(err){notice(err.message);}finally{e.target.value='';}});
   function wrapText(ctx,text,width){const lines=[];for(const p of text.split('\n')){let line='';for(const ch of Array.from(p)){if(line&&ctx.measureText(line+ch).width>width){lines.push(line);line=ch;}else line+=ch;}lines.push(line);}return lines;}
   function textBlock(ctx,text,x,y,width,size,lineHeight,color,maxHeight=Infinity,font='"LetterHand","Segoe Script",cursive'){let lines;while(size>=11){ctx.font=`${size}px ${font}`;lines=wrapText(ctx,text,width);if(lines.length*size*lineHeight<=maxHeight)break;size--;}if(size<11)throw new Error('Text is long — save the card as HTML to keep every line');ctx.fillStyle=color;ctx.textAlign='left';ctx.textBaseline='top';lines.forEach((line,i)=>ctx.fillText(line,x,y+i*size*lineHeight));return lines.length*size*lineHeight;}
   async function savePNG(){const button=$('png-btn');button.disabled=true;button.textContent='Rendering';try{await document.fonts.ready;await loadPhotos();const c=document.createElement('canvas');let x;
@@ -173,6 +181,6 @@
   fillFields();renderPhotos();loadPhotos();setScene('tree');setCardOpen(false,true);if(gift)setViewing(true);$('save-status').textContent=storageProblem?'Download an editable copy':'Saved on this device';progress(0);requestAnimationFrame(frame);
   if(!gift)tree.start(true);
   syncSound();startMusic();
-  if(!gift)cloud.me().then(renderAccount);
+  if(!gift)cloud.me().then(()=>{renderAccount();if(cloud.user&&takePendingSend())sendCard();});
   Object.defineProperty(window,'WinterLetter',{value:{getState:()=>structuredClone(state),exportHTML,getStats:()=>({scene,editorOpen,open:cardOpen,viewing,giftFlow:giftFlow?.getStats(),paused:tree.paused,elapsed:tree.elapsed,save:fileSave.getStats(),music:{enabled:state.music,playing:!!musicTimer&&audio?.state==='running',context:audio?.state||'unavailable'},viewport:viewport.getStats(),photoCount:photoImages.filter(Boolean).length,storageProblem,pointCount:tree.points.length,treeRender:tree.getStats?.()||{renderer:'Canvas2D'},cardRender:cardHost?.getStats()}),seek:(t,clock)=>tree.seek(t,clock)},writable:false});
 })();

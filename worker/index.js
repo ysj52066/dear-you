@@ -1,4 +1,4 @@
-// Dear You — one Worker for the whole product.
+// Christmas Card Maker — one Worker for the whole product (forked from Dear You).
 //
 // Static files (index.html, tree.html, art, fonts) are served by the assets
 // binding. This module only answers the paths that need state: /g/<slug>,
@@ -273,10 +273,10 @@ async function giftPage(request, env, slug) {
   const recipient = card.state.recipient ? ` for ${card.state.recipient}` : '';
   const origin = originOf(request, env);
   const coverName = COVERS.includes(card.state.cover) ? card.state.cover : 'forest-letter';
-  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHTML(title + recipient)} — Dear You</title>`);
+  html = html.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHTML(title + recipient)} — Christmas Card Maker</title>`);
   html = html.replace('<!--OG_META-->', [
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Dear You">',
+    '<meta property="og:site_name" content="Christmas Card Maker">',
     `<meta property="og:title" content="${escapeHTML(title + recipient)}">`,
     `<meta property="og:description" content="${escapeHTML((card.state.sender ? `From ${card.state.sender}. ` : '') + (card.state.message || '').slice(0, 120).replace(/\s+/g, ' '))}">`,
     `<meta property="og:image" content="${origin}/og/${coverName}.jpg">`,
@@ -375,8 +375,8 @@ async function sendMagicLink(request, env) {
     body: JSON.stringify({
       from: env.FROM_EMAIL,
       to: email,
-      subject: 'Your Dear You sign-in link',
-      html: `<p>Tap to sign in to Dear You:</p><p><a href="${link}">${link}</a></p><p>This link works once and expires in 20 minutes. If you did not ask for it, ignore this email.</p>`,
+      subject: 'Your Christmas Card Maker sign-in link',
+      html: `<p>Tap to sign in to Christmas Card Maker:</p><p><a href="${link}">${link}</a></p><p>This link works once and expires in 20 minutes. If you did not ask for it, ignore this email.</p>`,
     }),
   });
   if (!sent.ok) return fail('The email could not be sent. Try Google instead.', 502);

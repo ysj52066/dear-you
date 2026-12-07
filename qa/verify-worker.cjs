@@ -57,7 +57,7 @@ async function main() {
     check(`${page} is served`, response.status === 200 && html.includes(`<h1>${needle}</h1>`), `status ${response.status}`);
   }
   const privacyHTML = await (await fetch(`${BASE}/privacy/`)).text();
-  check('privacy policy names the app and a contact address', privacyHTML.includes('Dear You') && /mailto:[^"']+@/.test(privacyHTML));
+  check('privacy policy names the app and a contact address', privacyHTML.includes('Christmas Card Maker') && /mailto:[^"']+@/.test(privacyHTML));
   check('homepage links to the privacy policy', homeHTML.includes('href="/privacy/"') && homeHTML.includes('href="/terms/"'));
 
   // The icon set: a tab icon in three formats, an Apple touch icon and a
