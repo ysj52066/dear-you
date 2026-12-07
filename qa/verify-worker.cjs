@@ -34,7 +34,21 @@ const STATE = {
 async function main() {
   const home = await fetch(`${BASE}/`);
   const homeHTML = await home.text();
-  check('home page is served', home.status === 200 && homeHTML.includes('<html lang="en"'));
+  check('landing page is served', home.status === 200 && homeHTML.includes('<html lang="en"') && homeHTML.includes('Free Christmas Card Maker'));
+  check('landing page has a canonical tag', homeHTML.includes(`rel="canonical" href="https://xmascardmaker.com/"`));
+
+  const make = await fetch(`${BASE}/make`);
+  const makeHTML = await make.text();
+  check('editor is served at /make', make.status === 200 && makeHTML.includes('id="card-data"'), `status ${make.status}`);
+  check('editor is noindex', /name="robots" content="noindex/.test(makeHTML));
+
+  for (const page of ['/interactive-christmas-card/', '/christmas-card-messages/', '/christmas-surprise-link/']) {
+    const response = await fetch(BASE + page);
+    check(`content page ${page} is served`, response.status === 200 && (await response.text()).includes('<h1>'));
+  }
+  check('sitemap lists four pages', (await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g)?.length === 4);
+  check('robots points at the sitemap', (await (await fetch(`${BASE}/robots.txt`)).text()).includes('Sitemap: https://xmascardmaker.com/sitemap.xml'));
+
   check('static art is served', (await fetch(`${BASE}/art/cards/forest-letter/cover.webp`)).status === 200);
   check('font is served', (await fetch(`${BASE}/fonts/caveat.ttf`)).status === 200);
   check('og image is served', (await fetch(`${BASE}/og/forest-letter.jpg`)).status === 200);
@@ -56,8 +70,11 @@ async function main() {
   });
   const card = await created.json();
   check('card is created', created.status === 200 && /^[A-Za-z0-9]{6,}$/.test(card.slug || ''), card.url);
+  // The Worker advertises PUBLIC_ORIGIN, which is the real domain. When this
+  // suite runs against a local wrangler, follow the same slug on the local host.
+  const cardUrl = card.url.replace(/^https:\/\/xmascardmaker\.com/, BASE);
 
-  const gift = await fetch(card.url);
+  const gift = await fetch(cardUrl);
   const giftHTML = await gift.text();
   check('public link renders', gift.status === 200 && giftHTML.includes('"mode":"gift"'));
   check('recipient reaches the page', giftHTML.includes('Maya'));

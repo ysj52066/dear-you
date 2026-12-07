@@ -106,7 +106,13 @@
   // keeps working with no network, so every call here is allowed to fail softly.
   function renderAccount(){const button=$('account-btn'),out=$('account-out');if(!button)return;const signedIn=Boolean(cloud.user);button.textContent=signedIn?String(cloud.user.name||cloud.user.email||'Signed in').split(/[\s@]/)[0]:'Sign in';button.title=signedIn?(cloud.user.email||'Signed in'):'Sign in to send a card';if(out)out.hidden=!signedIn||gift;}
   function openSignIn(){if(!cloud.available){notice('Signing in needs the deployed site, not a local file.');return;}const status=$('signin-status');if(status){status.textContent='';status.className='inline-error';}const demo=$('signin-demo');if(demo)demo.hidden=!cloud.demo;$('signin-dialog').showModal();}
-  function showLink(url){$('send-link').value=url;$('send-open').href=url;if(navigator.share)$('send-share').hidden=false;$('send-dialog').showModal();}
+  function cardInvite(url){return `I made you a Christmas card. Tap the wax seal: ${url}`;}
+  function showLink(url){$('send-link').value=url;$('send-open').href=url;const text=cardInvite(url),subject=(state.title||'A Christmas card')+' for you';
+    const wa=$('share-wa'),sms=$('share-sms'),mail=$('share-mail');
+    if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(text);
+    if(sms)sms.href='sms:?&body='+encodeURIComponent(text);
+    if(mail)mail.href='mailto:?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(text);
+    if(navigator.share)$('send-share').hidden=false;$('send-dialog').showModal();}
   async function sendCard(){
     $('save-menu').hidePopover();
     if(!cloud.available){notice('Sending needs the deployed site, not a local file.');return;}
@@ -127,6 +133,7 @@
     finally{submit.disabled=false;}
   };
   $('send-copy').onclick=async()=>{const field=$('send-link');try{await navigator.clipboard.writeText(field.value);notice('Link copied');}catch{field.select();notice('Press Ctrl+C or Cmd+C to copy');}};
+  $('copy-message').onclick=async()=>{const text=cardInvite($('send-link').value);try{await navigator.clipboard.writeText(text);notice('Message copied — paste it above the link');}catch{notice('Press Ctrl+C to copy the link instead');}};
   $('send-share').onclick=()=>navigator.share({title:state.title||'Dear You',text:'I made you something.',url:$('send-link').value}).catch(()=>{});
   $('send-close').onclick=()=>$('send-dialog').close();
   $('export-style-btn').onclick=()=>{const payload={format:'winter-letter-tree',version:1,tree:C.treeStyle(state)};download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'}),'dear-you-tree-style.json');notice('Style download started');$('save-menu').hidePopover();};
@@ -154,7 +161,15 @@
   $('credits-btn').onclick=()=>$('credits-dialog').showModal();$('credits-close').onclick=()=>$('credits-dialog').close();try{$('license-text').textContent=JSON.parse($('license-data').textContent);}catch{}
   mobile.addEventListener('change',()=>{hinge.x=cardOpen?Math.PI:0;hinge.v=0;applyBook();tree.resize();resizeCard();});reduced.addEventListener('change',()=>{if(reduced.matches){tree.paused=true;if(tree.started)tree.seek(12);hinge.x=cardOpen?Math.PI:0;hinge.v=0;}});
   window.addEventListener('beforeunload',()=>{if(!gift)try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}});
-  document.body.classList.toggle('gift-mode',gift);if(gift){$('send-btn').hidden=true;$('export-style-btn').hidden=true;document.querySelector('.menu-file').hidden=true;if($('account-btn'))$('account-btn').hidden=true;if($('account-out'))$('account-out').hidden=true;}
+  document.body.classList.toggle('gift-mode',gift);if(gift){$('send-btn').hidden=true;$('export-style-btn').hidden=true;document.querySelector('.menu-file').hidden=true;if($('account-btn'))$('account-btn').hidden=true;if($('account-out'))$('account-out').hidden=true;
+    // The recipient loop: one quiet line after the seal is broken, pointing back
+    // at the maker and offering to pass the card on. Never before the reveal.
+    const cta=$('gift-cta'),envelope=$('envelope-scene');
+    if(cta){let shown=false;const reveal=()=>{if(shown)return;shown=true;cta.hidden=false;};
+      if(envelope&&window.MutationObserver){const watch=new MutationObserver(()=>{if(envelope.hidden)reveal();});watch.observe(envelope,{attributes:true,attributeFilter:['hidden']});}
+      setTimeout(reveal,9000);}
+    const shareGift=$('gift-share');if(shareGift)shareGift.onclick=async()=>{if(navigator.share){try{await navigator.share({title:document.title,url:location.href});return;}catch{}}try{await navigator.clipboard.writeText(location.href);notice('Link copied — send it to someone');}catch{notice('Copy the address bar to pass this card on');}};
+  }
   fillFields();renderPhotos();loadPhotos();setScene('tree');setCardOpen(false,true);if(gift)setViewing(true);$('save-status').textContent=storageProblem?'Download an editable copy':'Saved on this device';progress(0);requestAnimationFrame(frame);
   if(!gift)tree.start(true);
   syncSound();startMusic();

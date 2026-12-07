@@ -76,6 +76,8 @@ async function inspect(browser, url, width, height, shot) {
 
 async function main() {
   const card = await createCard();
+  // The Worker advertises PUBLIC_ORIGIN; follow the same slug on the test host.
+  card.url = card.url.replace(/^https:\/\/xmascardmaker\.com/, BASE);
   const browser = await launch();
   try {
     const desktop = await inspect(browser, card.url, 1440, 1000, 'gift-desktop.png');
@@ -99,3 +101,4 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
+

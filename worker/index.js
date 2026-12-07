@@ -339,7 +339,7 @@ async function finishSignIn(env, identity) {
   const token = await createSession(env, user.id);
   return new Response(null, {
     status: 302,
-    headers: { location: '/?welcome=1', 'set-cookie': cookieHeader(SESSION_COOKIE, token) },
+    headers: { location: '/make?welcome=1', 'set-cookie': cookieHeader(SESSION_COOKIE, token) },
   });
 }
 
@@ -459,6 +459,13 @@ export default {
     const path = url.pathname;
     const method = request.method;
 
+    // One canonical host. www carries the same pages, so send it to the apex
+    // instead of letting Google index two copies of everything.
+    if (url.hostname.startsWith('www.')) {
+      url.hostname = url.hostname.slice(4);
+      return Response.redirect(url.toString(), 301);
+    }
+
     const needsDatabase = path.startsWith('/api/') || path.startsWith('/auth/') || path.startsWith('/g/');
     if (needsDatabase && !env.DB) {
       return fail('This deployment has no database bound. See doc/07-Cloudflare-deploy.md.', 503);
@@ -478,7 +485,7 @@ export default {
       if (path === '/auth/verify') return await verifyMagicLink(request, env);
       if (path === '/auth/demo') return await demoSignIn(request, env);
       if (path === '/auth/logout') {
-        return new Response(null, { status: 302, headers: { location: '/', 'set-cookie': clearCookie(SESSION_COOKIE) } });
+        return new Response(null, { status: 302, headers: { location: '/make', 'set-cookie': clearCookie(SESSION_COOKIE) } });
       }
 
       if (path.startsWith('/g/')) {
@@ -488,6 +495,15 @@ export default {
       }
 
       if (path.startsWith('/api/') || path.startsWith('/auth/')) return fail('No such endpoint.', 404);
+
+      // The editor is /make; / is the marketing page. Both are static assets,
+      // but the editor has no extension, so map it here.
+      if (path === '/make' || path === '/make/') {
+        const editor = await env.ASSETS.fetch(new URL('/make.html', request.url));
+        const headers = new Headers(editor.headers);
+        headers.set('content-type', 'text/html; charset=utf-8');
+        return new Response(editor.body, { status: editor.status, headers });
+      }
 
       const asset = await env.ASSETS.fetch(request);
       if (asset.status !== 404) return asset;

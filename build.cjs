@@ -7,7 +7,9 @@ const sharp = require('sharp');
 
 const here = __dirname;
 const outDir = path.join(here, 'dist');
-const origin = (process.env.SITE_ORIGIN || '').replace(/\/+$/, '');
+// Canonical origin. Everything absolute (canonical tags, OG images, sitemap)
+// is built from this, so the site never advertises a workers.dev hostname.
+const origin = (process.env.SITE_ORIGIN || 'https://xmascardmaker.com').replace(/\/+$/, '');
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -91,6 +93,31 @@ fs.mkdirSync(path.join(outDir, 'og'), { recursive: true });
     .resize(1200, 630, { fit: 'cover' })
     .jpeg({ quality: 86, mozjpeg: true })
     .toFile(path.join(outDir, 'og/default.jpg'));
+
+  // Product shots for the marketing pages. `opened` is a purpose-taken capture
+  // in landing/img (fully unfolded card, no recipient prompt); the rest are the
+  // QA screenshots, trimmed at the top so the in-app "free" chip does not leak
+  // into the marketing pages.
+  fs.mkdirSync(path.join(outDir, 'img'), { recursive: true });
+  await sharp(path.join(here, 'landing/img/opened.png'))
+    .resize(1400, null, { withoutEnlargement: true })
+    .jpeg({ quality: 84, mozjpeg: true })
+    .toFile(path.join(outDir, 'img/opened.jpg'));
+  for (const [from, to, trim] of [
+    ['editor-desktop', 'editor', 58],
+    ['gift-desktop', 'gift', 0],
+    ['card-desktop', 'card', 0],
+    ['tree-desktop', 'tree', 0],
+  ]) {
+    let image = sharp(path.join(here, 'qa/shots', from + '.png'))
+      .resize(1400, null, { withoutEnlargement: true });
+    if (trim) {
+      const resized = await image.toBuffer();
+      const meta = await sharp(resized).metadata();
+      image = sharp(resized).extract({ left: 0, top: trim, width: meta.width, height: meta.height - trim });
+    }
+    await image.jpeg({ quality: 82, mozjpeg: true }).toFile(path.join(outDir, 'img', to + '.jpg'));
+  }
 })();
 
 // ── HTML ─────────────────────────────────────────────────────────────────────
@@ -128,10 +155,20 @@ const editorHTML = renderTemplate({ sceneControls }).replace(
   cardDataPattern,
   (_, start, _data, end) => start + safe(seed) + end,
 );
-const indexHTML = origin
-  ? editorHTML.replace('<!--OG_META-->', `<meta property="og:type" content="website"><meta property="og:site_name" content="Dear You"><meta property="og:title" content="Dear You — a letter they can open"><meta property="og:description" content="Write a Christmas letter, pick a paper-cut card, decorate a tree of light, and send it as a link."><meta property="og:image" content="${origin}/og/default.jpg"><meta property="og:url" content="${origin}/"><meta name="twitter:card" content="summary_large_image">`)
-  : editorHTML.replace('<!--OG_META-->', '');
-write('index.html', authored(indexHTML));
+// The editor lives at /make now: the front door is a marketing page, because a
+// bare canvas app has nothing for a search engine to read.
+const makeHTML = editorHTML.replace('<!--OG_META-->', [
+  '<meta name="robots" content="noindex,follow">',
+  `<link rel="canonical" href="${origin}/make">`,
+  '<meta property="og:type" content="website">',
+  '<meta property="og:site_name" content="Dear You">',
+  '<meta property="og:title" content="Make a free Christmas card — Dear You">',
+  '<meta property="og:description" content="Write the letter, pick a paper-cut cover, light the tree. Free, and the person who opens it needs no account.">',
+  `<meta property="og:image" content="${origin}/og/default.jpg">`,
+  `<meta property="og:url" content="${origin}/make">`,
+  '<meta name="twitter:card" content="summary_large_image">',
+].join(''));
+write('make.html', authored(makeHTML.replace(/<title>[^<]*<\/title>/, '<title>Make a free Christmas card — Dear You</title>')));
 
 // The gift page is the same app in gift mode with no state; the Worker fills
 // in the card and the per-card preview tags on the way out.
@@ -157,21 +194,51 @@ const treeHTML = read('tree-reference.html')
   .replace('"INLINE_NOTICES"', () => safe(notices));
 write('tree.html', authored(treeHTML));
 
+// ── marketing pages ──────────────────────────────────────────────────────────
+// Hand-written HTML in landing/, one file per search intent. Each has its own
+// title, H1, canonical and FAQ schema; they cross-link to the editor and to
+// each other so the crawl path never dead-ends.
+fs.copyFileSync(path.join(here, 'landing/landing.css'), path.join(outDir, 'landing.css'));
+for (const [from, to] of [
+  ['index.html', 'index.html'],
+  ['interactive-christmas-card.html', 'interactive-christmas-card/index.html'],
+  ['christmas-card-messages.html', 'christmas-card-messages/index.html'],
+  ['christmas-surprise-link.html', 'christmas-surprise-link/index.html'],
+]) {
+  const html = fs.readFileSync(path.join(here, 'landing', from), 'utf8').replaceAll('{{ORIGIN}}', origin);
+  write(to, html);
+}
+
 // ── odds and ends ────────────────────────────────────────────────────────────
-write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Dear You</title><link rel="icon" href="/favicon.svg"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p><p><a href="/">Make a card instead</a></p></div></body></html>`);
+write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...[
+    ['/', '1.0', 'weekly'],
+    ['/interactive-christmas-card/', '0.9', 'monthly'],
+    ['/christmas-card-messages/', '0.8', 'monthly'],
+    ['/christmas-surprise-link/', '0.8', 'monthly'],
+  ].map(([path, priority, freq]) => `  <url><loc>${origin}${path}</loc><lastmod>2026-12-08</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
+  '</urlset>', ''].join('\n'));
+
+const nav = '<p><a href="/">Home</a> · <a href="/make">Make a card</a> · <a href="/interactive-christmas-card/">Interactive card</a> · <a href="/christmas-card-messages/">Messages</a> · <a href="/christmas-surprise-link/">Surprise link</a></p>';
+write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Dear You</title><link rel="icon" href="/favicon.svg"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
 write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141018"/><circle cx="32" cy="32" r="15" fill="#8d3b46"/><circle cx="32" cy="32" r="15" fill="none" stroke="#e8b6d3" stroke-opacity=".55" stroke-width="1.6"/><path d="M25 32h14M32 25v14" stroke="#f3ece4" stroke-opacity=".35" stroke-width="1.4"/></svg>`);
 
-// Sent cards are private links: let search engines index the maker, never the gifts.
+// Sent cards are private links: let search engines index the pages we wrote,
+// never the ones a user sent.
 write('robots.txt', [
   'User-agent: *',
-  'Allow: /$',
+  'Allow: /',
   'Disallow: /g/',
   'Disallow: /api/',
   'Disallow: /auth/',
   '',
+  `Sitemap: ${origin}/sitemap.xml`,
+  '',
 ].join('\n'));
 
-console.log(`index.html      ${(fs.statSync(path.join(outDir, 'index.html')).size / 1024).toFixed(0)} KB`);
+console.log(`make.html       ${(fs.statSync(path.join(outDir, 'make.html')).size / 1024).toFixed(0)} KB`);
 console.log(`gift.html       ${(fs.statSync(path.join(outDir, 'gift.html')).size / 1024).toFixed(0)} KB`);
 console.log(`tree.html       ${(fs.statSync(path.join(outDir, 'tree.html')).size / 1024).toFixed(0)} KB`);
+console.log(`landing pages   4, canonical origin ${origin}`);
 console.log(`art on disk     ${(artBytes / 1024 / 1024).toFixed(1)} MB in ${Object.keys(artFiles).length} files`);

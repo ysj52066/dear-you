@@ -24,7 +24,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 async function main() {
   const browser = await launch();
   try {
-    const page = await browser.newPage(`${BASE}/`, 1440, 1000);
+    const page = await browser.newPage(`${BASE}/make`, 1440, 1000);
     await sleep(1500);
 
     // 1. A visitor who is not signed in presses "Send as a link".
@@ -51,7 +51,8 @@ async function main() {
     await page.shot(path.join(SHOTS, 'send-dialog.png'));
 
     // 4. The recipient opens it with no account at all.
-    const recipient = await browser.newPage(link, 1440, 1000);
+    // The Worker hands back the PUBLIC_ORIGIN link; follow it on the test host.
+    const recipient = await browser.newPage(link.replace(/^https:\/\/xmascardmaker\.com/, BASE), 1440, 1000);
     await sleep(2500);
     check('the recipient sees a sealed envelope', await recipient.eval(`(() => { const s = document.querySelector('#envelope-scene'); return Boolean(s) && !s.hidden; })()`));
     await recipient.click('#seal-open');

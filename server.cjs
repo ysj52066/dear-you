@@ -26,6 +26,8 @@ http.createServer((request, response) => {
     return;
   }
   if (name === '/' || name === '') name = '/index.html';
+  if (name === '/make' || name === '/make/') name = '/make.html';
+  if (name.endsWith('/')) name += 'index.html';
   const file = path.join(root, name);
   if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');

@@ -27,7 +27,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.message)));addEventListener('unhandledrejection',e=>window.__errors.push(String(e.reason)));`,
     });
-    await page.navigate('http://127.0.0.1:8789/');
+    await page.navigate('http://127.0.0.1:8789/make');
     await sleep(1200);
 
     check('app boots', await page.eval('Boolean(window.WinterLetter)'));
@@ -61,7 +61,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     check('card renderer reports ready', /true/.test(stats), stats.slice(0, 120));
 
     // Mobile pass
-    const mobile = await browser.newPage('http://127.0.0.1:8789/', 390, 844);
+    const mobile = await browser.newPage('http://127.0.0.1:8789/make', 390, 844);
     await sleep(1500);
     await mobile.shot(path.join(shots, 'tree-mobile.png'));
     const overflow = await mobile.eval('document.documentElement.scrollWidth <= window.innerWidth + 2');
@@ -83,3 +83,4 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   console.log(`\n${results.length - failed.length}/${results.length} passed`);
   process.exit(failed.length ? 1 : 0);
 })();
+

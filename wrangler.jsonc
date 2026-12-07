@@ -10,6 +10,12 @@
     "directory": "./dist",
     "binding": "ASSETS"
   },
+  // The real domain. Both the apex and www point at this Worker; the zone lives
+  // in the same Cloudflare account, so wrangler creates the DNS records itself.
+  "routes": [
+    { "pattern": "xmascardmaker.com", "custom_domain": true },
+    { "pattern": "www.xmascardmaker.com", "custom_domain": true }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
@@ -18,9 +24,9 @@
     }
   ],
   "vars": {
-    // Empty means "use whatever origin the request arrived on". Set it to your
-    // real domain once you have one, so preview images use absolute URLs.
-    "PUBLIC_ORIGIN": "",
+    // Absolute origin, so canonical tags, share images and card links never fall
+    // back to whatever hostname the request arrived on.
+    "PUBLIC_ORIGIN": "https://xmascardmaker.com",
     // Lets you send a card without configuring Google or Apple, for testing.
     // Set to "false" before you tell anyone about the site.
     "DEMO_LOGIN": "true"
