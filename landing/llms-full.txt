@@ -54,6 +54,10 @@ They tap the link and land on a dark scene with a sealed envelope. Breaking the 
 
 The paper-cut card engine is forked from the open-source project SteinaGate/dear-you (https://github.com/SteinaGate/dear-you). The cover artwork is by dongliang and is used under PolyForm Noncommercial 1.0.0; the site therefore stays free, ad-free and non-commercial. The credits dialog in the editor lists the full notices.
 
+## Privacy and measurement
+
+The site uses Google Analytics 4, Microsoft Clarity and PVUV to count page views and see which pages help people finish a card; Cloudflare Web Analytics adds a cookie-less page count. Google signals and ad personalisation are off, there are no advertising cookies, and no data is sold. Clarity session replay runs only on the public marketing and legal pages: it is deliberately off in the card editor (the letter being written is private) and on card pages (someone else's card). On a card page Google Analytics receives the fixed path /g/card, never the card's real link. The full policy is at {{ORIGIN}}/privacy/.
+
 ## Questions people ask
 
 ### Is it really free?

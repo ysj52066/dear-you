@@ -219,6 +219,10 @@ write('tree.html', authored(treeHTML));
 // llmstxt.org convention of appending .md to the page URL), plus sitemap.xml,
 // robots.txt, security.txt and an IndexNow key file.
 fs.copyFileSync(path.join(here, 'landing/landing.css'), path.join(outDir, 'landing.css'));
+// One first-party loader for GA4, Clarity and PVUV. Keeping the ids and the
+// per-page rules (no replay in the editor, no slug on a card page) in one file
+// means the CSP only has to name the three vendors, and the pages stay clean.
+fs.copyFileSync(path.join(here, 'landing/analytics.js'), path.join(outDir, 'analytics.js'));
 
 // Bump this when the pages change; it is what sitemap.xml tells crawlers. A
 // date alone is valid, but a full W3C datetime with an offset is unambiguous
@@ -277,7 +281,7 @@ for (const page of PAGES) {
   // Tell readers that a clean Markdown copy exists next to the page, then add
   // the structured data that describes the page itself.
   const mdPath = page.path === '/' ? 'index.md' : `${page.path.replace(/^\/|\/$/g, '')}.md`;
-  html = html.replace('</head>', `<link rel="alternate" type="text/markdown" href="${origin}/${mdPath}">\n${ld(structured)}\n</head>`);
+  html = html.replace('</head>', `<link rel="alternate" type="text/markdown" href="${origin}/${mdPath}">\n${ld(structured)}\n<script src="/analytics.js" defer></script>\n</head>`);
   write(page.to, html);
   pageMeta.push({...page, title, description, html, mdPath});
 }
@@ -332,7 +336,7 @@ write(`${indexnowKey}.txt`, indexnowKey);
 // The CSP is scoped to the marketing and legal pages on purpose: the editor
 // (/make) is a single-page app with inline scripts, blob workers and data:
 // images, and needs its own policy, not this one.
-const csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
+const csp = "default-src 'self'; img-src 'self' data: https://*.google-analytics.com https://*.clarity.ms https://c.bing.com https://www.pvuv.ai https://in.pvuv.ai; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://*.clarity.ms https://www.pvuv.ai https://static.cloudflareinsights.com; font-src 'self'; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms https://c.bing.com https://cloudflareinsights.com https://www.pvuv.ai https://in.pvuv.ai; frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
 write('_headers', [
   '/*',
   '  Strict-Transport-Security: max-age=31536000; includeSubDomains',

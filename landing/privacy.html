@@ -51,7 +51,7 @@
     <p>Christmas Card Maker is an independent, non-commercial Christmas card site operated by an individual developer. It is free to use, has no advertising, and does not sell anything. For any privacy question, or to ask for data to be deleted, write to <a href="mailto:{{SUPPORT}}">{{SUPPORT}}</a>.</p>
 
     <h2>2. What we collect</h2>
-    <p><strong>If you only open a card:</strong> nothing that identifies you. We do not require an account, and we do not set a marketing cookie. Our hosting provider logs the technical details any web server sees (IP address, browser type, the page requested, time) for security and troubleshooting.</p>
+    <p><strong>If you only open a card:</strong> we do not require an account, and we do not set a marketing cookie. The hosting provider logs the technical details any web server sees (IP address, browser type, the page requested, time) for security and troubleshooting. Google Analytics also records the open, but under the fixed address <code>/g/card</code> — the card's real link is never sent.</p>
     <p><strong>If you make or send a card:</strong></p>
     <ul>
       <li><strong>Account details.</strong> If you sign in with Google, we receive your name, email address and a stable account identifier from Google. If you sign in by email, we store the email address you type and send you a one-time sign-in link. We never see your Google password.</li>
@@ -59,11 +59,12 @@
       <li><strong>A session cookie</strong> called <code>dy_session</code>, which keeps you signed in for up to 30 days. A short-lived <code>dy_state</code> cookie protects the sign-in round trip and expires in 10 minutes.</li>
       <li><strong>Operational logs</strong> of errors and requests, kept for debugging and abuse prevention.</li>
     </ul>
-    <p>We do not use advertising cookies, cross-site trackers, fingerprinting, or third-party analytics.</p>
+    <p><strong>Measurement.</strong> We use three analytics tools to see which pages are useful: Google Analytics 4, Microsoft Clarity and PVUV. They receive the page you opened, the site you arrived from, your browser and device type, an approximate location derived from your IP address, and basic interaction events such as clicks and scrolling. Google Analytics sets <code>_ga</code> and <code>_ga_*</code> cookies; Clarity sets <code>_clck</code> and <code>_clsk</code>; PVUV may set a cookie to tell one visit from another. We turn off Google signals and ad personalisation, and none of this is used for advertising. Cloudflare Web Analytics also counts page views without cookies or cross-site identifiers.</p>
+    <p>Two places are excluded on purpose. <strong>Clarity and PVUV do not run in the card editor</strong>, because the letter you are writing is private, and <strong>they do not run on card pages</strong>. On a card page Google Analytics receives only the fixed address <code>/g/card</code>, never the card's real link. We do not use advertising cookies, cross-site trackers or fingerprinting.</p>
     <p><strong>If you sign in with Google,</strong> we ask only for your basic profile — name, email address and profile picture — and use it to create your account and label the cards you make. We do not request access to Gmail, Drive, Calendar, Contacts or any other Google service, and Google user data is never used for advertising, profiling or training models.</p>
 
     <h2>3. Why we hold it</h2>
-    <p>To create the card you asked for, to show it to whoever has the link, to keep your account working, to send the sign-in email you requested, and to prevent abuse (spam, malware links, attempts to break the service). That is the whole list. We do not use card content for advertising, profiling or training models.</p>
+    <p>To create the card you asked for, to show it to whoever has the link, to keep your account working, to send the sign-in email you requested, to prevent abuse (spam, malware links, attempts to break the service), and to understand in aggregate which pages and buttons help people finish a card. That is the whole list. We do not use card content for advertising, profiling or training models.</p>
 
     <h2>4. Photos and card links</h2>
     <p>A card lives at a link like <code>xmascardmaker.com/g/AbCd1234</code>. Anyone who has that link can open the card, so treat it like a private link rather than a secret: don't post it publicly if the card contains something you would not want forwarded. Card pages are marked <code>noindex</code> so search engines do not list them, but we cannot control what a recipient does with a link they were given.</p>
@@ -71,27 +72,30 @@
 
     <h2>5. Who processes it</h2>
     <ul>
-      <li><strong>Cloudflare</strong> — hosting, storage and network security. Cards and photos are stored in Cloudflare's database service.</li>
-      <li><strong>Google</strong> — only if you choose “Continue with Google”, to confirm who you are.</li>
+      <li><strong>Cloudflare</strong> — hosting, storage, network security, and cookie-less page counts. Cards and photos are stored in Cloudflare's database service.</li>
+      <li><strong>Google</strong> — sign-in if you choose “Continue with Google”, and Google Analytics for page measurement.</li>
+      <li><strong>Microsoft</strong> — Clarity, which records heatmaps and session replays on the public marketing and legal pages only.</li>
+      <li><strong>PVUV</strong> — page-view counts on the public pages and in the editor.</li>
       <li><strong>Resend</strong> — only if you sign in by email, to deliver the one-time link. They receive your email address for that purpose.</li>
     </ul>
-    <p>We do not sell personal data, do not share it with advertisers, and do not run affiliate or tracking scripts.</p>
+    <p>We do not sell personal data and do not share it with advertisers. The analytics providers above process it for us as measurement processors, not for their own advertising.</p>
 
     <h2>6. How long we keep it</h2>
     <p>Cards and photos stay until you delete the card or ask us to delete your account. Sign-in sessions expire after 30 days. Email sign-in links expire after 20 minutes and are single-use. Server logs are kept for a short operational window and then discarded.</p>
 
     <h2>7. Your choices and rights</h2>
     <p>You can delete any card you sent; the link stops working immediately. You can ask us to delete your account and everything attached to it by writing to <a href="mailto:{{SUPPORT}}">{{SUPPORT}}</a>, and we will do it within 30 days. Depending on where you live, you may also have the right to access a copy of your data, correct it, object to processing, or complain to a data protection authority.</p>
-    <p>If you are in California, you should know that we do not sell or share personal information as those terms are defined by the CCPA, and we do not use it for cross-context behavioural advertising.</p>
+    <p>If you are in California, you should know that we do not sell personal information, and we do not share it for cross-context behavioural advertising as those terms are defined by the CCPA. Measurement is limited to the analytics described in section 2.</p>
+    <p>You can block these scripts with any content blocker or browser setting — the site and every card still work.</p>
 
     <h2>8. Children</h2>
     <p>Christmas Card Maker is not directed at children under 13 and we do not knowingly create accounts for them. A child's photo may appear in a card because an adult chose to include it. If you are a parent or guardian and want a card or photo removed, email us and we will remove it.</p>
 
     <h2>9. Security</h2>
-    <p>The site runs entirely over HTTPS. Sessions are signed cookies, card data is validated on the server before it is stored, and the database is not publicly reachable. No service can promise perfect security, but we keep the surface small: no ad networks, no uploads to third parties, no analytics vendor.</p>
+    <p>The site runs entirely over HTTPS. Sessions are signed cookies, card data is validated on the server before it is stored, and the database is not publicly reachable. No service can promise perfect security, but we keep the surface small: no ad networks, no uploads to third parties beyond the processors listed above.</p>
 
     <h2>10. Where your data goes</h2>
-    <p>Cloudflare operates a global network, so a card may be stored or served from a data centre outside your country. Transfers rely on Cloudflare's standard contractual safeguards.</p>
+    <p>Cloudflare operates a global network, so a card may be stored or served from a data centre outside your country. Transfers rely on Cloudflare's standard contractual safeguards. The analytics providers named in section 5 may also process measurement data outside your country under their own safeguards.</p>
 
     <h2>11. Changes</h2>
     <p>If this policy changes in a way that matters, the effective date above changes and the new version is posted at this address. We will not retroactively widen what we do with data you already gave us.</p>
@@ -131,7 +135,7 @@
     </div>
     <div class="foot-note">
       <span>© 2026 Christmas Card Maker. Built on a paper-cut card engine by SteinaGate; card artwork © dongliang, used under PolyForm Noncommercial 1.0.0.</span>
-      <span>No ads. No tracking pixels. No charge.</span>
+      <span>No ads. No charge. No data sold.</span>
     </div>
     <p class="foot-thanks">With thanks to open source: this site stands on <a href="https://github.com/SteinaGate/dear-you" target="_blank" rel="noopener">SteinaGate/dear-you</a> and its paper-cut card engine. Thank you for publishing it.</p>
   </div>

@@ -69,6 +69,18 @@ async function main() {
   const indexnowKey = fs.readFileSync(path.join(__dirname, '..', 'indexnow.key'), 'utf8').trim();
   check('IndexNow key file is served', (await fetch(`${BASE}/${indexnowKey}.txt`)).status === 200);
 
+  // One first-party loader carries all three ids; the page just asks for it.
+  const analytics = await fetch(`${BASE}/analytics.js`);
+  const analyticsText = await analytics.text();
+  check('analytics loader is served', analytics.status === 200
+    && analyticsText.includes('G-DKXH0ZT841')
+    && analyticsText.includes('zphjr9udp0')
+    && analyticsText.includes('KKKf3fjM'), `status ${analytics.status}`);
+  check('marketing page loads the analytics loader', homeHTML.includes('src="/analytics.js"'));
+  check('editor loads the analytics loader', makeHTML.includes('src="/analytics.js"'));
+  const homeCSP = (await fetch(`${BASE}/`)).headers.get('content-security-policy') || '';
+  check('CSP allows GA4, Clarity and PVUV', ['googletagmanager.com', 'clarity.ms', 'pvuv.ai'].every(host => homeCSP.includes(host)));
+
   // Google will not move an OAuth app to production without a public privacy
   // policy on the same domain, so these two pages are part of the product now.
   for (const [page, needle] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use']]) {
