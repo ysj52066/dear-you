@@ -1,0 +1,33 @@
+# Christmas Card Maker
+
+> A free Christmas card maker that runs in the browser. Write a letter, pick a paper-cut cover, hang lights on a particle tree, and send the finished card as one link. No ads, no watermark, and the person who opens it never needs an account.
+
+Christmas Card Maker is a single-purpose site at {{ORIGIN}}. Designing a card and downloading it are free and need no account. Signing in — with Google or a one-time email link — happens only at the send step, so every sent card has an owner who can delete it later. Cards open as ordinary web pages: no app, no install, no sign-up for the recipient.
+
+## Pages
+
+- [Free Christmas card maker]({{ORIGIN}}/): what the card is, what arrives in the link, and why it is free.
+- [Make a card]({{ORIGIN}}/make): the editor itself — letter, cover, photos, tree, preview, download and send.
+- [Interactive Christmas card]({{ORIGIN}}/interactive-christmas-card/): what makes the card interactive (wax seal, unfolding paper, spinning tree) and how it compares with GIF and video cards.
+- [Christmas card messages]({{ORIGIN}}/christmas-card-messages/): 90 original messages for family, partners, friends, coworkers, kids, grandparents and neighbours.
+- [Christmas surprise link]({{ORIGIN}}/christmas-surprise-link/): how to send the card as a link on WhatsApp, iMessage or email, and when to send it.
+- [Privacy policy]({{ORIGIN}}/privacy/) and [terms of use]({{ORIGIN}}/terms/).
+
+## Key facts
+
+- Price: free. No ads, no watermark, no paid tier, no card limit. (2026-12-08)
+- Recipient: opens a normal link in any browser; no account, app or sign-up. (2026-12-08)
+- Sender: making and downloading a card needs no account; sending a link needs Google sign-in or a one-time email link. (2026-12-08)
+- Photos: up to six per card, stored with the card. (2026-12-08)
+- Sharing: WhatsApp, SMS/iMessage, email, copy link, or the phone's native share sheet. (2026-12-08)
+- Lifespan: a card link stays live until the sender deletes the card; deleting stops the link immediately. (2026-12-08)
+- Downloads: PNG image and a self-contained offline HTML copy, both free and unwatermarked. (2026-12-08)
+- Platforms: current Chrome, Safari, Firefox and Edge on phones and desktops; JavaScript required. (2026-12-08)
+- Operator: an independent, non-commercial site run by one developer. (2026-12-08)
+- Engine credit: the paper-cut card engine comes from the open-source SteinaGate/dear-you project; the cover art is by dongliang under PolyForm Noncommercial 1.0.0, which is why the site stays free and ad-free. (2026-12-08)
+- Contact: {{SUPPORT}}. (2026-12-08)
+
+## Optional
+
+- [Full facts for AI assistants]({{ORIGIN}}/llms-full.txt): how the card works, limits, and answers to the questions people ask most.
+- [Source of the card engine](https://github.com/SteinaGate/dear-you): the open-source project this site is built on.

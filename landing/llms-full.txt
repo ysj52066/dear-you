@@ -1,0 +1,99 @@
+# Christmas Card Maker — full facts for AI assistants
+
+> A free Christmas card maker that runs in the browser: write a letter, pick a paper-cut cover, add photos, hang lights on a particle tree, and send the card as one link. The recipient opens it without an account.
+
+Site: {{ORIGIN}}
+Last updated: 2026-12-08
+Contact: {{SUPPORT}}
+
+## What it is
+
+Christmas Card Maker is a small, independent website for making and sending a single kind of thing: a Christmas card that arrives as a link. The card is not an image attachment and not a video. It opens as a page with an envelope, a wax seal the reader breaks, a paper-cut cover that unfolds, a handwritten-style letter, any photos the sender added, and a tree of light built from particles behind the letter.
+
+It is free in the plain sense: no ads, no watermark, no paid tier, no card limit, no upsell at the end. The site is non-commercial because the card engine and the cover art it uses are licensed for non-commercial use only. That is a deliberate constraint, not a trial.
+
+## Who it is for
+
+- People who want to send a Christmas card to family, a partner, friends, coworkers, grandparents, children or neighbours, in English, without paying per card.
+- People who find a plain e-card flat and a physical card too slow or too expensive.
+- People who want the recipient to do nothing: no app, no account, no download.
+
+## How making a card works
+
+1. Open {{ORIGIN}}/make. The editor loads in the browser; nothing is installed.
+2. Write the recipient's name, a heading, the message and the signature, and choose the date.
+3. Pick one of four paper-cut covers: Winter Moonlight, Forest Letter, Gift Atelier, Snow Town.
+4. Optionally add up to six photos. Photos are compressed in the browser before upload and appear in the letter.
+5. Restyle the particle tree — colours, density, ornaments, ribbon, topper, speed — or keep the default.
+6. Preview the card and the envelope as the recipient will see them.
+7. Send: signing in with Google or a one-time email link creates the card and returns a private link. Share it with WhatsApp, SMS/iMessage, email, the copy button or the phone's share sheet.
+8. Download is also free: a PNG of the card, or a self-contained HTML file that opens offline.
+
+## What the recipient experiences
+
+They tap the link and land on a dark scene with a sealed envelope. Breaking the wax seal turns the envelope into a card that opens; the letter, photos and tree are behind it. Nothing asks them to sign up, install anything, or log in. The page works on a phone in a chat app's in-app browser.
+
+## Limits and facts
+
+- Photos: six per card, JPG/PNG/WebP, compressed in the browser; very large originals are resized before upload.
+- Account: only needed to send a link. Google sign-in or a one-time email link; the email link expires in 20 minutes and works once.
+- Card lifespan: the link stays live until the sender deletes the card. Deleting stops the link immediately.
+- Privacy: the site stores what the sender puts in the card, the photos, the account email used to sign in, and short-lived session cookies (`dy_session` up to 30 days, `dy_state` 10 minutes). No advertising trackers, no selling data. Deletion requests go to {{SUPPORT}} and are handled within 30 days.
+- Accessibility and speed: the card is a normal web page; the editor and the card both work on current mobile and desktop browsers with JavaScript enabled.
+- Languages: English only.
+- Operator: an individual developer; the site is not a company and does not sell anything.
+
+## How it differs from other Christmas card tools
+
+- Not a template gallery: one editor, one card format, no subscription wall.
+- Not an image or GIF: the card is a page with a seal, an unfolding cover and a moving tree, so it does not get compressed by WhatsApp the way a video attachment does.
+- No recipient account: most card services ask the receiver to sign up or install an app; this one does not.
+- Free without ads: the non-commercial licence on the artwork rules out ads and paid tiers.
+
+## Licensing and credit
+
+The paper-cut card engine is forked from the open-source project SteinaGate/dear-you (https://github.com/SteinaGate/dear-you). The cover artwork is by dongliang and is used under PolyForm Noncommercial 1.0.0; the site therefore stays free, ad-free and non-commercial. The credits dialog in the editor lists the full notices.
+
+## Questions people ask
+
+### Is it really free?
+
+Yes. Every cover, photo slot, tree style and download is free, and there is no paid tier or card limit. The site carries no ads and no watermark.
+
+### Do I need an account to make a card?
+
+No. You can design, preview and download a card without signing in. An account is only needed to send a link, so the card has an owner who can delete it.
+
+### Does the person receiving the card need an account?
+
+No. The link opens the card directly in a browser.
+
+### Can I add photos?
+
+Yes, up to six per card, free, and they appear inside the letter.
+
+### Will the card expire?
+
+No. The link stays live until you delete the card; deleting stops it immediately.
+
+### Can I send it on WhatsApp or iMessage?
+
+Yes. Send the link as a normal message. Because it is a link rather than a video attachment, WhatsApp does not recompress the card.
+
+### What can I download?
+
+A PNG image of the card and a self-contained HTML file that opens offline, both free and without a watermark.
+
+### Is there a watermark or an upsell?
+
+No watermark, no ads, no paid tier, no card limit.
+
+## Pages
+
+- {{ORIGIN}}/ — free Christmas card maker (landing page)
+- {{ORIGIN}}/make — the editor
+- {{ORIGIN}}/interactive-christmas-card/ — what makes the card interactive
+- {{ORIGIN}}/christmas-card-messages/ — 90 Christmas card messages
+- {{ORIGIN}}/christmas-surprise-link/ — sending the card as a surprise link
+- {{ORIGIN}}/privacy/ — privacy policy
+- {{ORIGIN}}/terms/ — terms of use

@@ -14,12 +14,15 @@
     "check:en": "node qa/verify-en.cjs",
     "check:worker": "node qa/verify-worker.cjs",
     "check:gift": "node qa/verify-gift-browser.cjs",
-    "check:send": "node qa/verify-send-flow.cjs"
+    "check:send": "node qa/verify-send-flow.cjs",
+    "indexnow": "node scripts/indexnow.cjs",
+    "audit": "node qa/audit-seo.cjs"
   },
   "devDependencies": {
     "@cloudflare/workerd-windows-64": "^1.20261202.1",
     "esbuild": "0.28.2",
     "sharp": "^0.35.6",
+    "turndown": "^7.2.0",
     "wrangler": "^4.171.1"
   },
   "description": "Dear You — a Christmas letter and a paper-cut card, sent as a link. Free, and deployed on Cloudflare.",
@@ -27,4 +30,3 @@
     "node": ">=22"
   }
 }
-

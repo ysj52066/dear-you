@@ -13,3 +13,6 @@ release/
 wrangler-dev.log
 .wrangler/
 qa/*.log.err
+
+# Local copy of the GeFeiSites guide, not part of this site
+qa/gefeisites-guide.md

@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const sharp = require('sharp');
+const TurndownService = require('turndown');
 
 const here = __dirname;
 const outDir = path.join(here, 'dist');
@@ -91,6 +92,11 @@ for (const id of ['winter-moonlight', 'forest-letter', 'gift-atelier', 'snow-tow
 
 // ── social preview images ────────────────────────────────────────────────────
 fs.mkdirSync(path.join(outDir, 'og'), { recursive: true });
+// The three hand-made share cards (qa/make-og.cjs) carry the page's own
+// headline; the covers below stay as art for the cards themselves.
+for (const file of fs.readdirSync(path.join(here, 'brand/og'))) {
+  fs.copyFileSync(path.join(here, 'brand/og', file), path.join(outDir, 'og', file));
+}
 (async () => {
   for (const id of Object.keys(layouts)) {
     await sharp(path.join(artRoot, 'art', id, 'cover.webp'))
@@ -207,51 +213,166 @@ write('tree.html', authored(treeHTML));
 // Hand-written HTML in landing/, one file per search intent. Each has its own
 // title, H1, canonical and FAQ schema; they cross-link to the editor and to
 // each other so the crawl path never dead-ends.
+//
+// The build also writes the files an answer engine reads before it reads HTML:
+// /llms.txt, /llms-full.txt and a Markdown twin of every indexable page (the
+// llmstxt.org convention of appending .md to the page URL), plus sitemap.xml,
+// robots.txt, security.txt and an IndexNow key file.
 fs.copyFileSync(path.join(here, 'landing/landing.css'), path.join(outDir, 'landing.css'));
-for (const [from, to] of [
-  ['index.html', 'index.html'],
-  ['interactive-christmas-card.html', 'interactive-christmas-card/index.html'],
-  ['christmas-card-messages.html', 'christmas-card-messages/index.html'],
-  ['christmas-surprise-link.html', 'christmas-surprise-link/index.html'],
+
+// Bump this when the pages change; it is what sitemap.xml tells crawlers. A
+// date alone is valid, but a full W3C datetime with an offset is unambiguous
+// once a page is edited more than once a day.
+const CONTENT_UPDATED = process.env.SITE_UPDATED || '2026-12-08T00:00:00+00:00';
+const PAGES = [
+  {from: 'index.html', to: 'index.html', path: '/', priority: '1.0', freq: 'weekly'},
+  {from: 'interactive-christmas-card.html', to: 'interactive-christmas-card/index.html', path: '/interactive-christmas-card/', priority: '0.9', freq: 'monthly'},
+  {from: 'christmas-card-messages.html', to: 'christmas-card-messages/index.html', path: '/christmas-card-messages/', priority: '0.8', freq: 'monthly'},
+  {from: 'christmas-surprise-link.html', to: 'christmas-surprise-link/index.html', path: '/christmas-surprise-link/', priority: '0.8', freq: 'monthly'},
   // Legal pages: Google's OAuth branding form will not accept an app without a
   // public privacy policy on the same domain, and a reviewer will open it.
-  ['privacy.html', 'privacy/index.html'],
-  ['terms.html', 'terms/index.html'],
-]) {
-  const html = fs.readFileSync(path.join(here, 'landing', from), 'utf8')
+  {from: 'privacy.html', to: 'privacy/index.html', path: '/privacy/', priority: '0.3', freq: 'yearly'},
+  {from: 'terms.html', to: 'terms/index.html', path: '/terms/', priority: '0.3', freq: 'yearly'},
+];
+const ld = data => `<script type="application/ld+json">\n${JSON.stringify(data, null, 2)}\n</script>`;
+const pageMeta = [];
+
+for (const page of PAGES) {
+  let html = fs.readFileSync(path.join(here, 'landing', page.from), 'utf8')
     .replaceAll('{{ORIGIN}}', origin)
     .replaceAll('{{SUPPORT}}', support);
-  write(to, html);
+  const title = ((html.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '').replace(/\s+/g, ' ').trim();
+  const description = ((html.match(/<meta name="description" content="([^"]*)"/i) || [])[1] || '').trim();
+  const h1 = ((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || '')
+    .replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+  // The site entity and its publisher belong on the home page only; inner pages
+  // get the breadcrumb trail Google shows instead of a raw URL.
+  const structured = page.path === '/' ? {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: 'Christmas Card Maker',
+        url: `${origin}/`,
+        description,
+        inLanguage: 'en',
+        publisher: {'@type': 'Organization', name: 'Christmas Card Maker', url: `${origin}/`},
+      },
+      {
+        '@type': 'Organization',
+        name: 'Christmas Card Maker',
+        url: `${origin}/`,
+        logo: {'@type': 'ImageObject', url: `${origin}/icons/icon-512.png`, width: 512, height: 512},
+      },
+    ],
+  } : {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {'@type': 'ListItem', position: 1, name: 'Home', item: `${origin}/`},
+      {'@type': 'ListItem', position: 2, name: h1, item: `${origin}${page.path}`},
+    ],
+  };
+  // Tell readers that a clean Markdown copy exists next to the page, then add
+  // the structured data that describes the page itself.
+  const mdPath = page.path === '/' ? 'index.md' : `${page.path.replace(/^\/|\/$/g, '')}.md`;
+  html = html.replace('</head>', `<link rel="alternate" type="text/markdown" href="${origin}/${mdPath}">\n${ld(structured)}\n</head>`);
+  write(page.to, html);
+  pageMeta.push({...page, title, description, html, mdPath});
 }
 
-// ── odds and ends ────────────────────────────────────────────────────────────
+// ── machine-readable files ───────────────────────────────────────────────────
 write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...[
-    ['/', '1.0', 'weekly'],
-    ['/interactive-christmas-card/', '0.9', 'monthly'],
-    ['/christmas-card-messages/', '0.8', 'monthly'],
-    ['/christmas-surprise-link/', '0.8', 'monthly'],
-    ['/privacy/', '0.3', 'yearly'],
-    ['/terms/', '0.3', 'yearly'],
-  ].map(([path, priority, freq]) => `  <url><loc>${origin}${path}</loc><lastmod>2026-12-08</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
+  ...PAGES.map(page => `  <url><loc>${origin}${page.path}</loc><lastmod>${CONTENT_UPDATED}</lastmod><changefreq>${page.freq}</changefreq><priority>${page.priority}</priority></url>`),
   '</urlset>', ''].join('\n'));
+
+// llms.txt: the short directory an assistant can read in one pass.
+// llms-full.txt: the longer set of facts, so an answer engine quotes this site
+// instead of guessing. Both keep their prose in landing/ so it can be edited
+// like copy rather than generated.
+for (const file of ['llms.txt', 'llms-full.txt']) {
+  write(file, read(`landing/${file}`).replaceAll('{{ORIGIN}}', origin).replaceAll('{{SUPPORT}}', support));
+}
+
+// Markdown twins, at the page URL plus .md (/index.md for the home page).
+// Readers that follow the llms.txt convention can quote clean text instead of
+// parsing the marketing HTML.
+const turndown = new TurndownService({headingStyle: 'atx', bulletListMarker: '-', codeBlockStyle: 'fenced'});
+turndown.remove(['script', 'style', 'noscript', 'svg', 'form', 'button']);
+for (const page of pageMeta) {
+  const main = (page.html.match(/<main[\s\S]*?<\/main>/i) || [page.html])[0]
+    // <details><summary>Q</summary>A</details> is how the FAQ is marked up; an
+    // h3 reads the same way in Markdown and keeps the question visible.
+    .replace(/<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/gi, '<h3>$1</h3>$2')
+    .replace(/(href|src)="\//g, `$1="${origin}/`);
+  // The page's own h1 is already the Markdown title, so demote any h1 inside
+  // the body: one title per file, then sections.
+  const body = turndown.turndown(main).replace(/^# /gm, '## ').replace(/\n{3,}/g, '\n\n').trim();
+  write(page.mdPath, `# ${page.title.replaceAll('&amp;', '&')}\n\n> ${page.description}\n\n${body}\n\nCanonical: ${origin}${page.path}\n`);
+}
+
+// RFC 9116. A real mailbox, an expiry inside a year, and the canonical URL.
+write('.well-known/security.txt', [
+  `Contact: mailto:${support}`,
+  'Expires: 2027-12-31T00:00:00.000Z',
+  `Canonical: ${origin}/.well-known/security.txt`,
+  'Preferred-Languages: en',
+  '',
+].join('\n'));
+
+// IndexNow: Bing, Yandex and Seznam fetch the key from this file, then accept
+// the URLs scripts/indexnow.cjs submits after a deploy.
+const indexnowKey = fs.readFileSync(path.join(here, 'indexnow.key'), 'utf8').trim();
+write(`${indexnowKey}.txt`, indexnowKey);
+
+// Headers Cloudflare applies to the static assets. HSTS is safe because the
+// zone is HTTPS-only; the rest are the cheap ones an SEO audit looks for.
+// The CSP is scoped to the marketing and legal pages on purpose: the editor
+// (/make) is a single-page app with inline scripts, blob workers and data:
+// images, and needs its own policy, not this one.
+const csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'";
+write('_headers', [
+  '/*',
+  '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+  '  X-Content-Type-Options: nosniff',
+  '  Referrer-Policy: strict-origin-when-cross-origin',
+  '  Permissions-Policy: camera=(), microphone=(), geolocation=()',
+  '  X-Frame-Options: SAMEORIGIN',
+  '',
+  '/*.md',
+  '  X-Robots-Tag: noindex',
+  '',
+  ...[
+    '/', '/interactive-christmas-card/*', '/christmas-card-messages/*',
+    '/christmas-surprise-link/*', '/privacy/*', '/terms/*',
+  ].flatMap(route => [route, `  Content-Security-Policy: ${csp}`, '']),
+].join('\n'));
 
 const nav = '<p><a href="/">Home</a> · <a href="/make">Make a card</a> · <a href="/interactive-christmas-card/">Interactive card</a> · <a href="/christmas-card-messages/">Messages</a> · <a href="/christmas-surprise-link/">Surprise link</a></p>';
 write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Christmas Card Maker</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
 
 // Sent cards are private links: let search engines index the pages we wrote,
-// never the ones a user sent.
+// never the ones a user sent. AI crawlers are named explicitly so a later
+// Cloudflare bot policy cannot quietly lock ChatGPT out; /llms.txt is the
+// summary they should read first.
+const aiCrawlers = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'];
 write('robots.txt', [
+  '# Search engines and AI assistants are welcome on the public pages.',
+  '# A plain-text summary for assistants: ' + `${origin}/llms.txt`,
+  '',
   'User-agent: *',
   'Allow: /',
   'Disallow: /g/',
   'Disallow: /api/',
   'Disallow: /auth/',
   '',
+  ...aiCrawlers.flatMap(agent => [`User-agent: ${agent}`, 'Allow: /', 'Disallow: /g/', '']),
   `Sitemap: ${origin}/sitemap.xml`,
   '',
 ].join('\n'));
+
 
 console.log(`make.html       ${(fs.statSync(path.join(outDir, 'make.html')).size / 1024).toFixed(0)} KB`);
 console.log(`gift.html       ${(fs.statSync(path.join(outDir, 'gift.html')).size / 1024).toFixed(0)} KB`);

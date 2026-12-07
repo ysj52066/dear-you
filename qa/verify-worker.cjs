@@ -6,6 +6,8 @@
 //   npx wrangler dev --port 8788     (in another shell)
 //   node qa/verify-worker.cjs
 const BASE = process.env.BASE || 'http://127.0.0.1:8788';
+const fs = require('node:fs');
+const path = require('node:path');
 
 let passed = 0;
 const failures = [];
@@ -47,7 +49,25 @@ async function main() {
     check(`content page ${page} is served`, response.status === 200 && (await response.text()).includes('<h1>'));
   }
   check('sitemap lists six pages', (await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g)?.length === 6);
+  const sitemapXML = await (await fetch(`${BASE}/sitemap.xml`)).text();
+  check('sitemap lastmod is a full ISO datetime', /<lastmod>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}<\/lastmod>/.test(sitemapXML));
   check('robots points at the sitemap', (await (await fetch(`${BASE}/robots.txt`)).text()).includes('Sitemap: https://xmascardmaker.com/sitemap.xml'));
+  check('robots lets AI assistants in', (await (await fetch(`${BASE}/robots.txt`)).text()).includes('User-agent: GPTBot'));
+
+  // Answer engines read the plain-text layer before they read HTML.
+  const llms = await fetch(`${BASE}/llms.txt`);
+  const llmsText = await llms.text();
+  check('/llms.txt is served', llms.status === 200 && llmsText.startsWith('# Christmas Card Maker'));
+  check('/llms.txt links the editor', llmsText.includes('https://xmascardmaker.com/make'));
+  check('/llms-full.txt is served', (await fetch(`${BASE}/llms-full.txt`)).status === 200);
+  for (const md of ['/index.md', '/interactive-christmas-card.md']) {
+    const response = await fetch(BASE + md);
+    const type = response.headers.get('content-type') || '';
+    check(`markdown twin ${md}`, response.status === 200 && type.includes('text/markdown'), type);
+  }
+  check('security.txt is served', (await fetch(`${BASE}/.well-known/security.txt`)).status === 200);
+  const indexnowKey = fs.readFileSync(path.join(__dirname, '..', 'indexnow.key'), 'utf8').trim();
+  check('IndexNow key file is served', (await fetch(`${BASE}/${indexnowKey}.txt`)).status === 200);
 
   // Google will not move an OAuth app to production without a public privacy
   // policy on the same domain, so these two pages are part of the product now.
