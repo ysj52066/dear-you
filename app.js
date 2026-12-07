@@ -124,7 +124,10 @@
   async function sendCard(){
     $('save-menu').hidePopover();
     if(!cloud.available){notice('Sending needs the deployed site, not a local file.');return;}
-    if(!cloud.user){markPendingSend();openSignIn();return;}
+    // Sign-in leaves the page (full redirect for Google), so write the draft
+    // now: the card that gets sent on the way back must be this one, not the
+    // copy from before the last few keystrokes.
+    if(!cloud.user){try{localStorage.setItem(storageKey,JSON.stringify(state));}catch{}markPendingSend();openSignIn();return;}
     const button=$('send-btn'),label=button.innerHTML;button.disabled=true;button.textContent='Sending…';
     try{const result=await cloud.createCard(C.normalize(state));showLink(result.url);}
     catch(error){notice(error.message||'Could not send the card. Try again.');}

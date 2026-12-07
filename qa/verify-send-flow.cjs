@@ -28,6 +28,14 @@ async function main() {
     await sleep(1500);
 
     // 1. A visitor who is not signed in presses "Send as a link".
+    // They have just typed something, so the last keystrokes must survive the
+    // round trip to Google and land in the card that gets sent.
+    await page.eval(`(() => {
+      const set = (id, value) => { const el = document.querySelector('#' + id); el.value = value; el.dispatchEvent(new Event('input', {bubbles: true})); };
+      set('recipient', 'Maya');
+      set('message', 'Merry Christmas from the snowy side of town.');
+      return 1;
+    })()`);
     await page.click('#save-menu-btn');
     await sleep(300);
     await page.click('#send-btn');
@@ -49,6 +57,9 @@ async function main() {
       openedByItself ? 'no second click' : 'still waiting for #send-dialog');
     const link = await page.eval(`document.querySelector('#send-link').value`);
     check('the card becomes a link', /\/g\/[A-Za-z0-9]+$/.test(link || ''), link);
+    check('the draft survives the round trip to the provider',
+      await page.eval(`window.WinterLetter.getState().recipient`) === 'Maya',
+      await page.eval(`window.WinterLetter.getState().recipient`));
     check('the queued send is cleared once it is used', await page.eval(`localStorage.getItem('ccm-pending-send') === null`));
     await page.shot(path.join(SHOTS, 'send-dialog.png'));
 
