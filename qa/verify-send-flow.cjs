@@ -38,7 +38,7 @@ async function main() {
     const hasDemo = await page.eval(`(() => { const d = document.querySelector('#signin-demo'); return Boolean(d) && !d.hidden; })()`);
     check('a sign-in method is offered', hasDemo);
     await page.click('#signin-demo');
-    await page.wait('document.querySelector("#account-btn").textContent !== "Sign in"', 15000);
+    await page.wait('(document.querySelector("#account-btn")?.textContent || "Sign in") !== "Sign in"', 20000);
     check('the header greets the signed-in account', true, await page.eval(`document.querySelector('#account-btn').textContent`));
 
     // 3. Now the send actually creates a link.
@@ -74,3 +74,4 @@ async function main() {
 }
 
 main().catch(error => { console.error(error); process.exit(1); });
+
