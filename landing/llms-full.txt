@@ -56,7 +56,7 @@ The paper-cut card engine is forked from the open-source project SteinaGate/dear
 
 ## Privacy and measurement
 
-The site uses Google Analytics 4, Microsoft Clarity and PVUV to count page views and see which pages help people finish a card; Cloudflare Web Analytics adds a cookie-less page count. Google signals and ad personalisation are off, there are no advertising cookies, and no data is sold. Clarity session replay runs only on the public marketing and legal pages: it is deliberately off in the card editor (the letter being written is private) and on card pages (someone else's card). On a card page Google Analytics receives the fixed path /g/card, never the card's real link. The full policy is at {{ORIGIN}}/privacy/.
+The site uses Google Analytics 4, Microsoft Clarity and PVUV on every page, including the card editor and card pages; Cloudflare Web Analytics adds a cookie-less page count. Google signals and ad personalisation are off, there are no advertising cookies, and no data is sold. On a card page Google Analytics receives the fixed path /g/card, never the card's real link; Clarity and PVUV receive the page address, and card text is masked from session replay. The full policy is at {{ORIGIN}}/privacy/.
 
 ## Questions people ask
 

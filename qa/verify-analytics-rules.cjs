@@ -31,11 +31,11 @@ const home = run('xmascardmaker.com', '/');
 check('home loads all three tags', /gtag\/js/.test(sources(home)) && /clarity\.ms\/tag/.test(sources(home)) && /pvuv\.ai\/f\.js/.test(sources(home)));
 
 const editor = run('xmascardmaker.com', '/make');
-check('editor loads GA4 and PVUV but no Clarity', /gtag\/js/.test(sources(editor)) && /pvuv\.ai\/f\.js/.test(sources(editor)) && !/clarity\.ms/.test(sources(editor)));
+check('editor loads all three tags', /gtag\/js/.test(sources(editor)) && /clarity\.ms\/tag/.test(sources(editor)) && /pvuv\.ai\/f\.js/.test(sources(editor)));
 
 const card = run('xmascardmaker.com', '/g/AbCd1234');
 const config = Array.from(card.dataLayer[1] || []).find(entry => entry && entry.page_location);
-check('card page loads GA4 only', /gtag\/js/.test(sources(card)) && !/clarity\.ms/.test(sources(card)) && !/pvuv\.ai/.test(sources(card)));
+check('card page loads all three tags', /gtag\/js/.test(sources(card)) && /clarity\.ms\/tag/.test(sources(card)) && /pvuv\.ai\/f\.js/.test(sources(card)));
 check('card page reports /g/card, never the slug', Boolean(config) && config.page_location === 'https://xmascardmaker.com/g/card' && !JSON.stringify(config).includes('AbCd1234'));
 
 const local = run('127.0.0.1', '/');

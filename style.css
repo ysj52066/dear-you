@@ -147,3 +147,24 @@ body[data-scene=tree] .gift-cta{background:#1b1921e6;color:#cfc7d3}
 /* Dialogs are paper-white even on the night-time tree scene, so they need the
    light palette back instead of inheriting the scene's inverted colours. */
 dialog,dialog *{--ink:#29282c;--muted:#6c6a71;--paper:#faf9f7;--line:#dedcd9}
+
+/* Phone masthead: keep the wordmark and the controls on one line. Replay,
+   pause and the photo shortcut also live in the editor, so they step aside on
+   a phone; sound stays because it is the only mute control. */
+@media(max-width:767px){
+  .masthead{padding:10px 12px;gap:6px}
+  .wordmark{white-space:nowrap;flex:0 0 auto;font-size:11px;letter-spacing:.05em}
+  .top-actions{flex:0 0 auto;flex-wrap:nowrap;gap:0;margin-left:auto}
+  .top-actions button{font-size:10.5px;padding:8px 6px;white-space:nowrap}
+  #replay-btn,#pause-btn,#photos-btn{display:none!important}
+  #clear-screen-btn{min-width:0}
+}
+@media(max-width:360px){
+  .masthead{padding:9px 8px;gap:4px}
+  .wordmark{font-size:10px;letter-spacing:.02em}
+  .top-actions button{font-size:10px;padding:7px 5px}
+}
+
+@media(max-width:360px){
+  .signed-in:not(.gift-mode) .wordmark{display:none}
+}

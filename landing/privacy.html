@@ -59,8 +59,8 @@
       <li><strong>A session cookie</strong> called <code>dy_session</code>, which keeps you signed in for up to 30 days. A short-lived <code>dy_state</code> cookie protects the sign-in round trip and expires in 10 minutes.</li>
       <li><strong>Operational logs</strong> of errors and requests, kept for debugging and abuse prevention.</li>
     </ul>
-    <p><strong>Measurement.</strong> We use three analytics tools to see which pages are useful: Google Analytics 4, Microsoft Clarity and PVUV. They receive the page you opened, the site you arrived from, your browser and device type, an approximate location derived from your IP address, and basic interaction events such as clicks and scrolling. Google Analytics sets <code>_ga</code> and <code>_ga_*</code> cookies; Clarity sets <code>_clck</code> and <code>_clsk</code>; PVUV may set a cookie to tell one visit from another. We turn off Google signals and ad personalisation, and none of this is used for advertising. Cloudflare Web Analytics also counts page views without cookies or cross-site identifiers.</p>
-    <p>Two places are excluded on purpose. <strong>Clarity and PVUV do not run in the card editor</strong>, because the letter you are writing is private, and <strong>they do not run on card pages</strong>. On a card page Google Analytics receives only the fixed address <code>/g/card</code>, never the card's real link. We do not use advertising cookies, cross-site trackers or fingerprinting.</p>
+    <p><strong>Measurement.</strong> We use three analytics tools on every page, including the card editor and card pages: Google Analytics 4, Microsoft Clarity and PVUV. They receive the page you opened, the site you arrived from, your browser and device type, an approximate location derived from your IP address, and basic interaction events such as clicks and scrolling. Google Analytics sets <code>_ga</code> and <code>_ga_*</code> cookies; Clarity sets <code>_clck</code> and <code>_clsk</code>; PVUV may set a cookie to tell one visit from another. We turn off Google signals and ad personalisation, and none of this is used for advertising. Cloudflare Web Analytics also counts page views without cookies or cross-site identifiers.</p>
+    <p>Card pages are private links, so we limit what the tools get. Google Analytics receives only the fixed address <code>/g/card</code>, never the card's real link. Clarity and PVUV receive the page address, which contains the card's link, so treat a card link as private. In Clarity session replays we mask the letter and card text, and form fields are masked by the provider. We do not use advertising cookies, cross-site trackers or fingerprinting.</p>
     <p><strong>If you sign in with Google,</strong> we ask only for your basic profile — name, email address and profile picture — and use it to create your account and label the cards you make. We do not request access to Gmail, Drive, Calendar, Contacts or any other Google service, and Google user data is never used for advertising, profiling or training models.</p>
 
     <h2>3. Why we hold it</h2>
@@ -74,8 +74,8 @@
     <ul>
       <li><strong>Cloudflare</strong> — hosting, storage, network security, and cookie-less page counts. Cards and photos are stored in Cloudflare's database service.</li>
       <li><strong>Google</strong> — sign-in if you choose “Continue with Google”, and Google Analytics for page measurement.</li>
-      <li><strong>Microsoft</strong> — Clarity, which records heatmaps and session replays on the public marketing and legal pages only.</li>
-      <li><strong>PVUV</strong> — page-view counts on the public pages and in the editor.</li>
+      <li><strong>Microsoft</strong> — Clarity, which records heatmaps and session replays on every page; the letter and card text are masked.</li>
+      <li><strong>PVUV</strong> — page-view counts on every page.</li>
       <li><strong>Resend</strong> — only if you sign in by email, to deliver the one-time link. They receive your email address for that purpose.</li>
     </ul>
     <p>We do not sell personal data and do not share it with advertisers. The analytics providers above process it for us as measurement processors, not for their own advertising.</p>

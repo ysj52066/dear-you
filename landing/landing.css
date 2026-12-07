@@ -150,3 +150,7 @@ footer a{color:#efe7f0}
 .legal li strong{color:var(--ink)}
 .legal a{text-decoration:underline;text-decoration-color:#dcc3c7;text-underline-offset:2px}
 .legal code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1ece5;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+
+@media(max-width:820px){
+  .copy{min-height:44px;padding:10px 16px}
+}

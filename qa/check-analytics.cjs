@@ -16,7 +16,7 @@ const ORIGIN = process.env.BASE || 'https://xmascardmaker.com';
     .map(event => JSON.stringify(event.params))
     .filter(text => /Content Security Policy|Refused to|blocked/i.test(text));
 
-  for (const [path, expectClarity] of [['/', true], ['/make', false]]) {
+  for (const [path, expectClarity] of [['/', true], ['/make', true]]) {
     const page = await browser.newPage('about:blank', 1440, 900);
     await page.send('Log.enable');
     await page.send('Page.navigate', {url: ORIGIN + path});
