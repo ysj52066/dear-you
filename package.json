@@ -1,20 +1,30 @@
 {
   "name": "dear-you",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "start": "node server.cjs",
+    "dev": "npm run build && wrangler dev --var SESSION_SECRET:local-dev-only-secret --var DEBUG_ERRORS:true",
+    "deploy": "npm run build && wrangler deploy",
+    "setup": "node scripts/setup.cjs",
+    "start": "npm run build && node server.cjs",
     "check:mobile": "node qa/verify-mobile-card.cjs",
     "check:colors": "node qa/verify-colors.cjs",
-    "package:web": "node tools/package-web.cjs",
-    "check:web": "node qa/verify-standalone.cjs"
+    "check:web": "node qa/verify-standalone.cjs",
+    "check:en": "node qa/verify-en.cjs",
+    "check:worker": "node qa/verify-worker.cjs",
+    "check:gift": "node qa/verify-gift-browser.cjs",
+    "check:send": "node qa/verify-send-flow.cjs"
   },
   "devDependencies": {
-    "esbuild": "0.28.2"
+    "@cloudflare/workerd-windows-64": "^1.20261202.1",
+    "esbuild": "0.28.2",
+    "sharp": "^0.35.6",
+    "wrangler": "^4.171.1"
   },
-  "description": "Dear You · 冬日来信 — customizable Christmas cards and a WebGL particle tree",
+  "description": "Dear You — a Christmas letter and a paper-cut card, sent as a link. Free, and deployed on Cloudflare.",
   "engines": {
     "node": ">=22"
   }
 }
+

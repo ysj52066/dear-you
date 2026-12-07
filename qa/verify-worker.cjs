@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// End-to-end check of the Worker: sign-in, create a card, open the public link,
+// delete it again. Runs against `wrangler dev` (local D1), so it exercises the
+// same code that will run on Cloudflare.
+//
+//   npx wrangler dev --port 8788     (in another shell)
+//   node qa/verify-worker.cjs
+const BASE = process.env.BASE || 'http://127.0.0.1:8788';
+
+let passed = 0;
+const failures = [];
+function check(name, ok, detail = '') {
+  if (ok) { passed++; console.log(`PASS  ${name}${detail ? '  — ' + detail : ''}`); }
+  else { failures.push(name); console.log(`FAIL  ${name}${detail ? '  — ' + detail : ''}`); }
+}
+
+// A state shaped exactly like the editor's own draft.
+const STATE = {
+  recipient: 'Maya', sender: 'Noah', title: 'Merry Christmas',
+  message: 'I would love to spend\nthis winter with you.', date: '2026-12-25',
+  theme: 'rose', shape: 'classic', cover: 'forest-letter', topper: 'star',
+  bodyColor: '#d6edff', light: '#fafcff', ribbonColor: '#d6edff', topperColor: '#d8f8ff',
+  particleColor: '#eef4f8', sceneBackground: '#040306', sceneHazeColor: '#6d7988',
+  galaxyColor: '#dce8ef', ornaments: 44, snow: 100, pointSize: 72, brightness: 100,
+  glow: 48, ribbonWidth: 70, ribbonLoops: 5.85, ribbonGlow: 75, topperSize: 75,
+  topperGlow: 65, speed: 100, treeScale: 131, sceneHaze: 100, sceneZoom: 100,
+  sceneTilt: 43, galaxyDensity: 46, galaxySpeed: 100, particleSize: 100,
+  particleSpeed: 100, particleOpacity: 85, particleWind: 0, particleDepth: 100,
+  particleMode: 'snow', groundMode: 'snow', ribbon: true, rotate: true, music: false,
+  galaxyVisible: true, treeModel: 'spruce',
+  photos: [{ data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8AAAwAB/AH/7jWJYwAAAABJRU5ErkJggg==', caption: 'Us, last winter' }],
+};
+
+async function main() {
+  const home = await fetch(`${BASE}/`);
+  const homeHTML = await home.text();
+  check('home page is served', home.status === 200 && homeHTML.includes('<html lang="en"'));
+  check('static art is served', (await fetch(`${BASE}/art/cards/forest-letter/cover.webp`)).status === 200);
+  check('font is served', (await fetch(`${BASE}/fonts/caveat.ttf`)).status === 200);
+  check('og image is served', (await fetch(`${BASE}/og/forest-letter.jpg`)).status === 200);
+
+  const anonymous = await fetch(`${BASE}/api/cards`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ state: STATE }) });
+  check('sending without sign-in is refused', anonymous.status === 401, `status ${anonymous.status}`);
+
+  const welcome = await fetch(`${BASE}/auth/demo`, { redirect: 'manual' });
+  const cookie = (welcome.headers.get('set-cookie') || '').split(';')[0];
+  check('demo sign-in sets a session cookie', welcome.status === 302 && /dy_session=/.test(cookie), cookie.slice(0, 24) + '…');
+
+  const me = await (await fetch(`${BASE}/api/me`, { headers: { cookie } })).json();
+  check('session reads back', me.user && me.user.id, me.user?.name);
+
+  const created = await fetch(`${BASE}/api/cards`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie },
+    body: JSON.stringify({ state: STATE }),
+  });
+  const card = await created.json();
+  check('card is created', created.status === 200 && /^[A-Za-z0-9]{6,}$/.test(card.slug || ''), card.url);
+
+  const gift = await fetch(card.url);
+  const giftHTML = await gift.text();
+  check('public link renders', gift.status === 200 && giftHTML.includes('"mode":"gift"'));
+  check('recipient reaches the page', giftHTML.includes('Maya'));
+  check('open graph is filled in', giftHTML.includes(`content="${card.url}"`) && !giftHTML.includes('<!--OG_META-->'));
+  check('public link is indexable=false', /noindex/.test(giftHTML));
+  check('photos survive the round trip', giftHTML.includes('Us, last winter'));
+
+  const list = await (await fetch(`${BASE}/api/cards`, { headers: { cookie } })).json();
+  check('card appears in the owner list', (list.cards || []).some(c => c.slug === card.slug));
+
+  const hostile = await fetch(`${BASE}/api/cards`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', cookie },
+    body: JSON.stringify({ state: { ...STATE, title: '<img src=x onerror=alert(1)>', message: '</script><b>x</b>' } }),
+  });
+  const hostileCard = await hostile.json();
+  const hostileHTML = await (await fetch(hostileCard.url)).text();
+  check('markup in a card is neutralised', !hostileHTML.includes('<img src=x onerror=alert(1)>') && !hostileHTML.includes('</script><b>x</b>'));
+
+  const missing = await fetch(`${BASE}/g/doesnotexist`);
+  check('unknown link shows the 404 page', missing.status === 404);
+
+  const removed = await fetch(`${BASE}/api/cards/${card.slug}`, { method: 'DELETE', headers: { cookie } });
+  check('owner can delete a card', removed.status === 200);
+  check('deleted link is gone', (await fetch(card.url)).status === 404);
+  check('someone else cannot delete it', (await fetch(`${BASE}/api/cards/${hostileCard.slug}`, { method: 'DELETE' })).status === 401);
+
+  console.log(`\n${passed}/${passed + failures.length} passed`);
+  if (failures.length) { console.log('failed: ' + failures.join(', ')); process.exit(1); }
+}
+
+main().catch(error => { console.error(error); process.exit(1); });

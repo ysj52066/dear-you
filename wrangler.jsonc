@@ -1,0 +1,32 @@
+{
+  // Cloudflare Worker + static assets, one deployment.
+  // Run `npm run setup` once: it creates the D1 database, applies schema.sql and
+  // writes the real database_id in here. Then `npm run deploy`.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dear-you",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dear-you",
+      "database_id": "00000000-0000-4000-8000-000000000000"
+    }
+  ],
+  "vars": {
+    // Empty means "use whatever origin the request arrived on". Set it to your
+    // real domain once you have one, so preview images use absolute URLs.
+    "PUBLIC_ORIGIN": "",
+    // Lets you send a card without configuring Google or Apple, for testing.
+    // Set to "false" before you tell anyone about the site.
+    "DEMO_LOGIN": "true"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
+

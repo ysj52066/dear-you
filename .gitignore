@@ -9,3 +9,6 @@ qa/*/
 .DS_Store
 Thumbs.db
 release/
+.dev.vars
+wrangler-dev.log
+.wrangler/

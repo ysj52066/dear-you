@@ -55,20 +55,20 @@ export class ColorPicker {
     this.entries=[];this.input=null;
     if(!document.getElementById('color-picker-style')){const style=document.createElement('style');style.id='color-picker-style';style.textContent=styles;document.head.append(style);}
     this.dialog=document.createElement('dialog');this.dialog.className='color-dialog';this.dialog.id='color-dialog';this.dialog.tabIndex=-1;this.dialog.setAttribute('aria-labelledby','color-dialog-title');
-    this.dialog.innerHTML=`<div class="color-heading"><h2 id="color-dialog-title">选择颜色</h2><button type="button" data-color-cancel>取消</button></div>
-      <div class="color-plane" tabindex="0" role="group" aria-label="选色区域，左右调整饱和度，上下调整明暗"><span class="color-cursor"></span></div>
-      <label class="color-hue-label">色相<input data-color-hue type="range" min="0" max="360" step="1" aria-label="色相"></label>
-      <label class="color-hex-label">色号<span class="color-hex-row"><span class="color-preview" aria-hidden="true"></span><input data-color-hex type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="7" aria-describedby="color-error"></span></label>
-      <p id="color-error" class="color-error" role="status" hidden>请输入 3 位或 6 位十六进制色号</p>
-      <div class="color-presets" role="group" aria-label="常用颜色"></div><button type="button" class="color-apply">完成</button>`;
+    this.dialog.innerHTML=`<div class="color-heading"><h2 id="color-dialog-title">Pick a color</h2><button type="button" data-color-cancel>Cancel</button></div>
+      <div class="color-plane" tabindex="0" role="group" aria-label="Color field — left and right change saturation, up and down change brightness"><span class="color-cursor"></span></div>
+      <label class="color-hue-label">Hue<input data-color-hue type="range" min="0" max="360" step="1" aria-label="Hue"></label>
+      <label class="color-hex-label">Hex<span class="color-hex-row"><span class="color-preview" aria-hidden="true"></span><input data-color-hex type="text" spellcheck="false" autocapitalize="off" autocomplete="off" maxlength="7" aria-describedby="color-error"></span></label>
+      <p id="color-error" class="color-error" role="status" hidden>Enter a 3 or 6 digit hex color</p>
+      <div class="color-presets" role="group" aria-label="Common colors"></div><button type="button" class="color-apply">Done</button>`;
     this.backdrop=document.createElement('div');this.backdrop.className='color-picker-backdrop';this.backdrop.hidden=true;document.body.append(this.backdrop,this.dialog);
     const find=selector=>this.dialog.querySelector(selector);
     this.plane=find('.color-plane');this.cursor=find('.color-cursor');this.hue=find('[data-color-hue]');this.hex=find('[data-color-hex]');this.preview=find('.color-preview');this.apply=find('.color-apply');this.error=find('.color-error');this.cancel=find('[data-color-cancel]');
-    for(const [color,name] of [['#08090d','夜色'],['#faf9f7','纸白'],['#d6edff','冰蓝'],['#e5b8cf','浅粉'],['#dcb66b','暖金']]){
+    for(const [color,name] of [['#08090d','Night'],['#faf9f7','Paper'],['#d6edff','Ice blue'],['#e5b8cf','Blush'],['#dcb66b','Warm gold']]){
       const button=document.createElement('button');button.type='button';button.dataset.colorPreset=color;button.setAttribute('aria-label',name+' '+color);button.setAttribute('aria-pressed','false');const swatch=document.createElement('span');swatch.style.backgroundColor=color;button.append(swatch);button.onclick=()=>{this.hsv=toHSV(color);this.update();};find('.color-presets').append(button);
     }
     for(const input of document.querySelectorAll('input[type="color"][data-field]')){
-      const label=input.closest('label'),title=label?.textContent.trim()||'颜色',button=document.createElement('button'),swatch=document.createElement('span');
+      const label=input.closest('label'),title=label?.textContent.trim()||'Color',button=document.createElement('button'),swatch=document.createElement('span');
       button.type='button';button.className='color-trigger';button.dataset.colorFor=input.id;button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-controls',this.dialog.id);button.append(swatch);
       const entry={input,button,swatch,title};input.hidden=true;input.after(button);this.entries.push(entry);
       (label||button).addEventListener('click',event=>{if(input.disabled)return;event.preventDefault();this.open(entry);});

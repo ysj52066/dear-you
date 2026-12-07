@@ -7,8 +7,8 @@ var WinterCore = (() => {
   const ribbonTreeDefaults={shape:'classic',bodyColor:'#f5e8f3',light:'#e8b6d3',ribbonColor:'#eeb9d5',ribbonLoops:4.85,topperColor:'#ffe7a5'};
   const treeLookKeys=['shape','bodyColor','light','ornaments','pointSize','brightness','glow','ribbon','ribbonColor','ribbonWidth','ribbonLoops','ribbonGlow','topper','topperColor','topperSize','topperGlow'];
   const defaults = {
-    recipient: '', sender: '', title: '圣诞快乐',
-    message: '想和你一起，\n度过这个冬天。',
+    recipient: '', sender: '', title: 'Merry Christmas',
+    message: 'I would love to spend\nthis winter with you.',
     date: '2026-12-25', theme: 'rose', shape: 'classic', cover: 'forest-letter', paperDepth:60,
     light: '#e8b6d3', bodyColor:'#f5e8f3', pointSize:72, brightness:100, glow:48,
     ribbon:true, ribbonColor:'#eeb9d5',ribbonWidth:70,ribbonLoops:4.85,ribbonGlow:75,
@@ -17,8 +17,8 @@ var WinterCore = (() => {
   };
   const presetEnvironment=Object.fromEntries(Object.entries(sceneDefaults).filter(([k])=>!['sceneZoom','sceneTilt'].includes(k)));
   const scenePresets={
-    snow:{name:'银蓝落雪',values:{...presetEnvironment,theme:'moon',bodyColor:referenceTreeDefaults.bodyColor,light:referenceTreeDefaults.light,ribbonColor:referenceTreeDefaults.ribbonColor,topperColor:referenceTreeDefaults.topperColor,snow:100}},
-    motes:{name:'粉金光点',values:{...presetEnvironment,theme:'rose',bodyColor:ribbonTreeDefaults.bodyColor,light:ribbonTreeDefaults.light,ribbonColor:ribbonTreeDefaults.ribbonColor,topperColor:ribbonTreeDefaults.topperColor,particleMode:'motes',groundMode:'motes',sceneHazeColor:'#6c3a21',snow:100}}
+    snow:{name:'Silver snow',values:{...presetEnvironment,theme:'moon',bodyColor:referenceTreeDefaults.bodyColor,light:referenceTreeDefaults.light,ribbonColor:referenceTreeDefaults.ribbonColor,topperColor:referenceTreeDefaults.topperColor,snow:100}},
+    motes:{name:'Rose gold',values:{...presetEnvironment,theme:'rose',bodyColor:ribbonTreeDefaults.bodyColor,light:ribbonTreeDefaults.light,ribbonColor:ribbonTreeDefaults.ribbonColor,topperColor:ribbonTreeDefaults.topperColor,particleMode:'motes',groundMode:'motes',sceneHazeColor:'#6c3a21',snow:100}}
   };
   function applyScenePreset(state,id){return normalize({...state,...(scenePresets[id]?.values||{})});}
   function currentScenePreset(state){return Object.keys(scenePresets).find(id=>Object.entries(scenePresets[id].values).every(([k,v])=>k==='theme'||state[k]===v))||null;}
@@ -29,10 +29,10 @@ var WinterCore = (() => {
   styleKeys.push(...Object.keys(sceneDefaults));
   styleKeys.push('treeModel','treeScale','treeLooks');
   const palettes = {
-    forest: { name: '松林暖灯', bg: '#102c2d', deep: '#0b1d22', foliage: ['#226354','#3a8065','#6b9472','#335d4c'], gold: '#e9c58b', ball: ['#bc6552','#d6b583','#dce0d0'], paper: '#f2f0e9', ink: '#233e3d' },
-    moon: { name: '月光银蓝', bg: '#203344', deep: '#101e30', foliage: ['#426276','#608598','#94bac4','#425d6d'], gold: '#d0e5ea', ball: ['#cbdfe8','#748baf','#e3e1d8'], paper: '#eef2f4', ink: '#30475d' },
-    berry: { name: '莓果雪夜', bg: '#392831', deep: '#201d29', foliage: ['#555669','#77808a','#a7b0ad','#505e67'], gold: '#e4b59c', ball: ['#b75b70','#d7a59a','#e9d9cd'], paper: '#f3eceb', ink: '#65414e' },
-    rose: { name: '玫瑰微光', bg: '#47343c', deep: '#2b232f', foliage: ['#826970','#a78b90','#d8bbb6','#7c6e7a'], gold: '#f1cdb3', ball: ['#d8aca8','#ece0d1','#a2707b'], paper: '#f4eeea', ink: '#69505b' }
+    forest: { name: 'Pine & amber', bg: '#102c2d', deep: '#0b1d22', foliage: ['#226354','#3a8065','#6b9472','#335d4c'], gold: '#e9c58b', ball: ['#bc6552','#d6b583','#dce0d0'], paper: '#f2f0e9', ink: '#233e3d' },
+    moon: { name: 'Moonlight', bg: '#203344', deep: '#101e30', foliage: ['#426276','#608598','#94bac4','#425d6d'], gold: '#d0e5ea', ball: ['#cbdfe8','#748baf','#e3e1d8'], paper: '#eef2f4', ink: '#30475d' },
+    berry: { name: 'Berry night', bg: '#392831', deep: '#201d29', foliage: ['#555669','#77808a','#a7b0ad','#505e67'], gold: '#e4b59c', ball: ['#b75b70','#d7a59a','#e9d9cd'], paper: '#f3eceb', ink: '#65414e' },
+    rose: { name: 'Rose glow', bg: '#47343c', deep: '#2b232f', foliage: ['#826970','#a78b90','#d8bbb6','#7c6e7a'], gold: '#f1cdb3', ball: ['#d8aca8','#ece0d1','#a2707b'], paper: '#f4eeea', ink: '#69505b' }
   };
   const clamp = (v, lo, hi, fallback) => Number.isFinite(Number(v)) ? Math.min(hi, Math.max(lo, Number(v))) : fallback;
   const text = (v, limit, fallback = '') => typeof v === 'string' ? Array.from(v).slice(0, limit).join('').replace(/\r/g, '') : fallback;

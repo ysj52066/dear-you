@@ -1,5 +1,5 @@
 // Tree geometry, shading and ornament sprites extracted from the user-provided 圣诞树代码.html.
-// Source SHA256 03c76b8c9d5f73c528cd8afa97ca442cfd3edd30faa3e774b9e7f256e538fddc
+// Source SHA256 02896794d1e5126b1cf47d42aab8d3cd6ab6d5e0683211668b625d7306d3ea18
 // Original file retained alongside this generated module. Camera and environment are local.
 const SETTINGS = Object.freeze({
   treeParticles: 76500,
