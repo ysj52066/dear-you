@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dear You">
+  <defs>
+    <linearGradient id="tileM" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a21"/>
+      <stop offset="1" stop-color="#0a0d0b"/>
+    </linearGradient>
+    <radialGradient id="glowM" cx="50%" cy="62%" r="46%">
+      <stop offset="0" stop-color="#8d3b46" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#8d3b46" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- Full-bleed square for app icons and the Apple touch icon: no transparent
+       corners, artwork large enough to read at 120px. -->
+  <rect width="512" height="512" fill="url(#tileM)"/>
+  <g transform="translate(256 256) scale(.86) translate(-256 -256)">
+    <circle cx="256" cy="330" r="180" fill="url(#glowM)"/>
+    <rect x="140" y="78" width="232" height="322" rx="10" fill="#000" opacity=".38" transform="translate(7 12)"/>
+    <rect x="140" y="78" width="232" height="322" rx="10" fill="#f7efe2"/>
+    <rect x="140" y="78" width="232" height="322" rx="10" fill="none" stroke="#dfcfb6" stroke-width="3"/>
+    <path d="M168 118h176" stroke="#e8dcc9" stroke-width="8" stroke-linecap="round" opacity=".9"/>
+    <path d="M168 148h120" stroke="#e8dcc9" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+    <circle cx="256" cy="336" r="52" fill="#8d3b46"/>
+    <circle cx="256" cy="336" r="52" fill="none" stroke="#6d2a33" stroke-width="4"/>
+    <path d="M256 310l7.5 19.5 19.5 7.5-19.5 7.5-7.5 19.5-7.5-19.5-19.5-7.5 19.5-7.5z" fill="#f4e3ca"/>
+  </g>
+</svg>

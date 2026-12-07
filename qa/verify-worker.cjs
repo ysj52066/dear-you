@@ -46,8 +46,30 @@ async function main() {
     const response = await fetch(BASE + page);
     check(`content page ${page} is served`, response.status === 200 && (await response.text()).includes('<h1>'));
   }
-  check('sitemap lists four pages', (await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g)?.length === 4);
+  check('sitemap lists six pages', (await (await fetch(`${BASE}/sitemap.xml`)).text()).match(/<loc>/g)?.length === 6);
   check('robots points at the sitemap', (await (await fetch(`${BASE}/robots.txt`)).text()).includes('Sitemap: https://xmascardmaker.com/sitemap.xml'));
+
+  // Google will not move an OAuth app to production without a public privacy
+  // policy on the same domain, so these two pages are part of the product now.
+  for (const [page, needle] of [['/privacy/', 'Privacy Policy'], ['/terms/', 'Terms of Use']]) {
+    const response = await fetch(BASE + page);
+    const html = await response.text();
+    check(`${page} is served`, response.status === 200 && html.includes(`<h1>${needle}</h1>`), `status ${response.status}`);
+  }
+  const privacyHTML = await (await fetch(`${BASE}/privacy/`)).text();
+  check('privacy policy names the app and a contact address', privacyHTML.includes('Dear You') && /mailto:[^"']+@/.test(privacyHTML));
+  check('homepage links to the privacy policy', homeHTML.includes('href="/privacy/"') && homeHTML.includes('href="/terms/"'));
+
+  // The icon set: a tab icon in three formats, an Apple touch icon and a
+  // manifest whose icons all resolve.
+  for (const path of ['/favicon.svg', '/favicon.ico', '/favicon-32.png', '/apple-touch-icon.png', '/manifest.webmanifest']) {
+    check(`icon asset ${path} is served`, (await fetch(BASE + path)).status === 200, path);
+  }
+  const manifest = await (await fetch(`${BASE}/manifest.webmanifest`)).json();
+  const manifestIcons = manifest.icons || [];
+  const resolved = await Promise.all(manifestIcons.map(icon => fetch(BASE + icon.src).then(r => r.status)));
+  check('manifest icons all resolve', manifestIcons.length >= 2 && resolved.every(status => status === 200), `${manifestIcons.length} icons`);
+  check('homepage advertises the manifest and touch icon', homeHTML.includes('rel="manifest" href="/manifest.webmanifest"') && homeHTML.includes('rel="apple-touch-icon"'));
 
   check('static art is served', (await fetch(`${BASE}/art/cards/forest-letter/cover.webp`)).status === 200);
   check('font is served', (await fetch(`${BASE}/fonts/caveat.ttf`)).status === 200);

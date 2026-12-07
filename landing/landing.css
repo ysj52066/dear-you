@@ -46,6 +46,7 @@ small{font-size:13px}
 .badge{font-size:12.5px;letter-spacing:.02em;color:var(--pine);background:#e9f0ea;border:1px solid #cfe0d4;border-radius:999px;padding:5px 12px}
 .badge.berry{color:var(--berry);background:#f8ecee;border-color:#eed7db}
 .hero p.lede{font-size:19px;color:#413a45;max-width:34em}
+.hero h1+.lede{margin-top:14px}
 .hero-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:26px 0 8px}
 .btn{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:var(--paper);font-size:15.5px;padding:14px 26px;border-radius:999px;border:1px solid var(--ink)}
 .btn:hover{background:#000;text-decoration:none}
@@ -136,3 +137,13 @@ footer a{color:#efe7f0}
 .center{text-align:center}
 .mt0{margin-top:0}
 .mb0{margin-bottom:0}
+
+/* ── legal pages (privacy, terms) ──────────────────────────────────────── */
+.legal h2{font-size:20px;font-weight:650;margin:36px 0 10px;letter-spacing:-.01em}
+.legal h2:first-child{margin-top:4px}
+.legal p,.legal li{font-size:15.6px;color:#453e49}
+.legal ul{margin:0 0 18px;padding-left:20px}
+.legal li{margin:0 0 9px}
+.legal li strong{color:var(--ink)}
+.legal a{text-decoration:underline;text-decoration-color:#dcc3c7;text-underline-offset:2px}
+.legal code{font:13.5px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:#f1ece5;border:1px solid var(--line);border-radius:5px;padding:1px 5px}

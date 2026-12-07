@@ -10,6 +10,10 @@ const outDir = path.join(here, 'dist');
 // Canonical origin. Everything absolute (canonical tags, OG images, sitemap)
 // is built from this, so the site never advertises a workers.dev hostname.
 const origin = (process.env.SITE_ORIGIN || 'https://xmascardmaker.com').replace(/\/+$/, '');
+// The address printed on the legal pages, in the footer and in the mailto:
+// links. Swap it with SUPPORT_EMAIL=support@xmascardmaker.com once a mailbox
+// on the domain exists (Cloudflare Email Routing is enough).
+const support = process.env.SUPPORT_EMAIL || 'ysj52066@gmail.com';
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
@@ -32,6 +36,11 @@ for (const [from, to] of [
   ['third_party/fonts/PinyonScript-Regular.ttf', 'pinyon-script.ttf'],
   ['third_party/fonts/Caveat-Variable.ttf', 'caveat.ttf'],
 ]) fs.copyFileSync(path.join(here, from), path.join(outDir, 'fonts', to));
+
+// ── icons ────────────────────────────────────────────────────────────────────
+// One mark, every size: favicon.ico + PNG tabs, Apple touch icon, PWA icons and
+// the 120px logo the Google OAuth branding page asks for.
+require('node:child_process').execFileSync(process.execPath, [path.join(here, 'scripts/make-icons.cjs')], { stdio: 'inherit' });
 
 // ── bundled renderer ─────────────────────────────────────────────────────────
 const gpu = require('esbuild').buildSync({
@@ -204,8 +213,14 @@ for (const [from, to] of [
   ['interactive-christmas-card.html', 'interactive-christmas-card/index.html'],
   ['christmas-card-messages.html', 'christmas-card-messages/index.html'],
   ['christmas-surprise-link.html', 'christmas-surprise-link/index.html'],
+  // Legal pages: Google's OAuth branding form will not accept an app without a
+  // public privacy policy on the same domain, and a reviewer will open it.
+  ['privacy.html', 'privacy/index.html'],
+  ['terms.html', 'terms/index.html'],
 ]) {
-  const html = fs.readFileSync(path.join(here, 'landing', from), 'utf8').replaceAll('{{ORIGIN}}', origin);
+  const html = fs.readFileSync(path.join(here, 'landing', from), 'utf8')
+    .replaceAll('{{ORIGIN}}', origin)
+    .replaceAll('{{SUPPORT}}', support);
   write(to, html);
 }
 
@@ -217,12 +232,13 @@ write('sitemap.xml', ['<?xml version="1.0" encoding="UTF-8"?>',
     ['/interactive-christmas-card/', '0.9', 'monthly'],
     ['/christmas-card-messages/', '0.8', 'monthly'],
     ['/christmas-surprise-link/', '0.8', 'monthly'],
+    ['/privacy/', '0.3', 'yearly'],
+    ['/terms/', '0.3', 'yearly'],
   ].map(([path, priority, freq]) => `  <url><loc>${origin}${path}</loc><lastmod>2026-12-08</lastmod><changefreq>${freq}</changefreq><priority>${priority}</priority></url>`),
   '</urlset>', ''].join('\n'));
 
 const nav = '<p><a href="/">Home</a> · <a href="/make">Make a card</a> · <a href="/interactive-christmas-card/">Interactive card</a> · <a href="/christmas-card-messages/">Messages</a> · <a href="/christmas-surprise-link/">Surprise link</a></p>';
-write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Dear You</title><link rel="icon" href="/favicon.svg"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
-write('favicon.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#141018"/><circle cx="32" cy="32" r="15" fill="#8d3b46"/><circle cx="32" cy="32" r="15" fill="none" stroke="#e8b6d3" stroke-opacity=".55" stroke-width="1.6"/><path d="M25 32h14M32 25v14" stroke="#f3ece4" stroke-opacity=".35" stroke-width="1.4"/></svg>`);
+write('404.html', `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Not here — Dear You</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08080c;color:#f3ece4;font:16px/1.7 "Segoe UI",system-ui,sans-serif;text-align:center;padding:24px}a{color:#e8b6d3}</style></head><body><div><h1 style="font-weight:400">This page went looking for snow.</h1><p>Nothing lives at that address.</p>${nav}</div></body></html>`);
 
 // Sent cards are private links: let search engines index the pages we wrote,
 // never the ones a user sent.
@@ -240,5 +256,5 @@ write('robots.txt', [
 console.log(`make.html       ${(fs.statSync(path.join(outDir, 'make.html')).size / 1024).toFixed(0)} KB`);
 console.log(`gift.html       ${(fs.statSync(path.join(outDir, 'gift.html')).size / 1024).toFixed(0)} KB`);
 console.log(`tree.html       ${(fs.statSync(path.join(outDir, 'tree.html')).size / 1024).toFixed(0)} KB`);
-console.log(`landing pages   4, canonical origin ${origin}`);
+console.log(`landing pages   6 (4 marketing + privacy + terms), canonical origin ${origin}`);
 console.log(`art on disk     ${(artBytes / 1024 / 1024).toFixed(1)} MB in ${Object.keys(artFiles).length} files`);

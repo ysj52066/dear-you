@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Dear You">
+  <!-- Drawn for 16 and 32 px: no hairlines, no seal engraving, bigger shapes,
+       so the tab icon stays a card with a wax seal instead of grey mush. -->
+  <defs>
+    <linearGradient id="tileS" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b2a21"/>
+      <stop offset="1" stop-color="#0a0d0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="104" fill="url(#tileS)"/>
+  <rect x="122" y="66" width="268" height="352" rx="16" fill="#f7efe2"/>
+  <circle cx="256" cy="324" r="68" fill="#8d3b46"/>
+</svg>

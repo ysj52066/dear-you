@@ -12,3 +12,4 @@ release/
 .dev.vars
 wrangler-dev.log
 .wrangler/
+qa/*.log.err
