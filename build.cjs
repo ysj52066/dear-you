@@ -12,9 +12,9 @@ const outDir = path.join(here, 'dist');
 // is built from this, so the site never advertises a workers.dev hostname.
 const origin = (process.env.SITE_ORIGIN || 'https://xmascardmaker.com').replace(/\/+$/, '');
 // The address printed on the legal pages, in the footer and in the mailto:
-// links. Swap it with SUPPORT_EMAIL=support@xmascardmaker.com once a mailbox
-// on the domain exists (Cloudflare Email Routing is enough).
-const support = process.env.SUPPORT_EMAIL || 'ysj52066@gmail.com';
+// links. Cloudflare Email Routing already publishes MX for the domain; the
+// address itself has to exist there (or forward somewhere that does).
+const support = process.env.SUPPORT_EMAIL || 'support@xmascardmaker.com';
 
 fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
